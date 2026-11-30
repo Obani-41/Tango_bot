@@ -1,0 +1,28 @@
+{
+  "decision": "REFINE",
+  "verdict": "Refine",
+  "quality_score": 79,
+  "blocking_reasons": [],
+  "expectancy_pct": 0.66,
+  "profit_factor": 2.447,
+  "profit_factor_status": "FINITE",
+  "profit_factor_score": 5,
+  "dimensions": {
+    "sample_size": 15,
+    "expectancy": 13,
+    "risk_management": 13,
+    "robustness": 18,
+    "execution_realism": 20
+  },
+  "inputs": {
+    "total_trades": 150,
+    "win_rate": 62.0,
+    "avg_win_pct": 1.8,
+    "avg_loss_pct": 1.2,
+    "max_drawdown_pct": 15.0,
+    "years_tested": 8.0,
+    "num_parameters": 3,
+    "slippage_tested": true,
+    "max_acceptable_drawdown_pct": 50.0
+  }
+}

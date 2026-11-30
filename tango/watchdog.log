@@ -1,0 +1,164 @@
+[2026-11-27 19:49:34 UTC] [INFO] ==================================================================
+[2026-11-27 19:49:34 UTC] [INFO]      TANGO AUTOMATED WATCHDOG & SELF-HEALING SUPERVISOR ACTIVE    
+[2026-11-27 19:49:34 UTC] [INFO]      Target Port: 8000 | Interval: 3.0s       
+[2026-11-27 19:49:34 UTC] [INFO] ==================================================================
+[2026-11-27 19:49:44 UTC] [WARN] [SUPERVISOR] Health check failure #1: {
+  "timestamp": "2026-11-27T19:49:44Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-27 19:49:44 UTC] [ALERT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-27 19:49:46 UTC] [SUCCESS] [AUTO-HEAL] Production server successfully restarted and verified healthy after 1s!
+[2026-11-27 19:50:04 UTC] [WARN] [SUPERVISOR] Health check failure #1: {
+  "timestamp": "2026-11-27T19:50:04Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-27 19:50:04 UTC] [ALERT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-27 19:50:06 UTC] [SUCCESS] [AUTO-HEAL] Production server successfully restarted and verified healthy after 1s!
+[2026-11-27 19:50:31 UTC] [WARN] [SUPERVISOR] Health check failure #1: {
+  "timestamp": "2026-11-27T19:50:31Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-27 19:50:31 UTC] [ALERT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-27 19:50:33 UTC] [SUCCESS] [AUTO-HEAL] Production server successfully restarted and verified healthy after 1s!
+[2026-11-27 19:50:43 UTC] [INFO] [AUTO-HEAL] SQLite WAL checkpoint executed (busy=0, log=0, checkpointed=0)
+[2026-11-28 06:35:27 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-28T06:35:27Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-28 06:35:27 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-28 06:35:44 UTC] [ERROR] [FAILURE ] [AUTO-HEAL] Server restart failed to reach HEALTHY state within 15 seconds.
+[2026-11-30 08:46:15 UTC] [INFO ] [SYSTEM  ] Watchdog Supervisor daemon active on port 8000 (interval: 3.0s)
+[2026-11-30 09:08:45 UTC] [INFO ] [SYSTEM  ] Watchdog Supervisor terminated cleanly.
+[2026-11-30 09:11:25 UTC] [INFO ] [SYSTEM  ] Watchdog Supervisor daemon active on port 8000 (interval: 3.0s)
+[2026-11-30 09:57:14 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-30T09:57:14Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 09:57:14 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 09:57:18 UTC] [SUCCESS] [SYSTEM  ] [AUTO-HEAL] Server successfully restarted and verified healthy after 3s!
+[2026-11-30 10:19:36 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-30T10:19:36Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 10:19:36 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 10:19:53 UTC] [ERROR] [FAILURE ] [AUTO-HEAL] Server restart failed to reach HEALTHY state within 15 seconds.
+[2026-11-30 10:19:56 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #2: {
+  "timestamp": "2026-11-30T10:19:56Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 10:19:56 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 10:19:58 UTC] [SUCCESS] [SYSTEM  ] [AUTO-HEAL] Server successfully restarted and verified healthy after 1s!
+[2026-11-30 10:33:05 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-30T10:33:05Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 10:33:05 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 10:33:08 UTC] [SUCCESS] [SYSTEM  ] [AUTO-HEAL] Server successfully restarted and verified healthy after 2s!
+[2026-11-30 10:48:50 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-30T10:48:50Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 10:48:50 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 10:48:52 UTC] [SUCCESS] [SYSTEM  ] [AUTO-HEAL] Server successfully restarted and verified healthy after 1s!
+[2026-11-30 10:53:20 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-30T10:53:20Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 10:53:20 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 10:53:24 UTC] [SUCCESS] [SYSTEM  ] [AUTO-HEAL] Server successfully restarted and verified healthy after 3s!
+[2026-11-30 10:57:55 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-30T10:57:55Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 10:57:55 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 10:58:07 UTC] [SUCCESS] [SYSTEM  ] [AUTO-HEAL] Server successfully restarted and verified healthy after 10s!
+[2026-11-30 11:21:48 UTC] [WARN ] [FAILURE ] [SUPERVISOR] Server failure #1: {
+  "timestamp": "2026-11-30T11:21:48Z",
+  "status": "CRITICAL",
+  "exit_code": 2,
+  "errors_count": 1,
+  "warnings_count": 0,
+  "port": 8000,
+  "pid": "",
+  "memory_mb": 0,
+  "details": "HTTP API unresponsive on http://127.0.0.1:8000;No server process bound to port 8000"
+}
+[2026-11-30 11:21:48 UTC] [ALERT] [CONFLICT] [AUTO-HEAL] Initiating automatic zero-downtime server restart on port 8000...
+[2026-11-30 11:21:52 UTC] [SUCCESS] [SYSTEM  ] [AUTO-HEAL] Server successfully restarted and verified healthy after 2s!

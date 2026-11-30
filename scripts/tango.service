@@ -1,0 +1,36 @@
+[Unit]
+Description=Tango Institutional Multi-Exchange HFT & Quant Engine
+After=network.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tango
+WorkingDirectory=/opt/tango
+Environment="PYTHONPATH=/opt/tango"
+Environment="PYTHONOPTIMIZE=2"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+Environment="PYTHONUNBUFFERED=1"
+Environment="TANGO_VPS_BUDGET=15"
+Environment="MALLOC_ARENA_MAX=4"
+Environment="TANGO_DB_PATH=/opt/tango/tango/tango_store.db"
+Environment="TANGO_BIND_HOST=127.0.0.1"
+Environment="ENVIRONMENT=production"
+EnvironmentFile=-/opt/tango/.env
+
+CPUAffinity=1
+Nice=-5
+MemoryMax=1500M
+MemoryHigh=1200M
+
+ExecStart=/opt/tango/.venv/bin/python -O /opt/tango/tango/main.py
+Restart=always
+RestartSec=3s
+KillMode=mixed
+TimeoutStopSec=10s
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

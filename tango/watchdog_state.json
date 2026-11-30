@@ -1,0 +1,26 @@
+{
+  "supervisor": "TANGO_AUTOMATED_WATCHDOG_SUPERVISOR_V2",
+  "uptime_seconds": 7934.0,
+  "total_checks": 1113,
+  "total_errors": 8,
+  "auto_restarts": 7,
+  "remediations_executed": 0,
+  "status": "HEALTHY",
+  "server_port": 8000,
+  "server_pid": 0,
+  "server_memory_rss_mb": 18.85,
+  "system_ram_available_mb": 1393.34,
+  "system_ram_cached_mb": 1037.53,
+  "sqlite_wal_kb": 0,
+  "network_rx_kbps": 0.0,
+  "network_tx_kbps": 0.0,
+  "latency_profiler_us": {
+    "min_us": 0.0,
+    "max_us": 0.0,
+    "mean_us": 0.0,
+    "p99_us": 0.0
+  },
+  "recent_anomalies_detected": 0,
+  "last_check_timestamp": "2026-11-30T11:23:39.888694+00:00",
+  "last_check_details": "{\n  \"timestamp\": \"2026-11-30T11:23:39Z\",\n  \"status\": \"HEALTHY\",\n  \"exit_code\": 0,\n  \"errors_count\": 0,\n  \"warnings_count\": 0,\n  \"port\": 8000,\n  \"pid\": \"42643\",\n  \"memory_mb\": 68,\n  \"details\": \"All automated health checks passed cleanly\"\n}"
+}

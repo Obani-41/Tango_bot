@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forex AI Trading Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #00d4ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,212,255,0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online { background: var(--success); }
+        .status-offline { background: var(--danger); }
+        .status-warning { background: var(--warning); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .price-up { color: var(--success); }
+        .price-down { color: var(--danger); }
+
+        .sidebar {
+            background: var(--bg-secondary);
+            min-height: 100vh;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(0,212,255,0.1);
+            color: var(--accent);
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin: 8px 0;
+        }
+
+        .chat-user {
+            background: rgba(0,212,255,0.15);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-ai {
+            background: rgba(124,58,237,0.15);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+
+        .scroll-hide::-webkit-scrollbar { display: none; }
+        .scroll-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .mobile-nav { display: flex !important; }
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav hidden fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-slate-700 z-50 p-2">
+        <div class="flex justify-around">
+            <button onclick="showPage('dashboard')" class="p-2 text-cyan-400"><i class="fas fa-chart-line text-xl"></i></button>
+            <button onclick="showPage('analysis')" class="p-2 text-slate-400"><i class="fas fa-brain text-xl"></i></button>
+            <button onclick="showPage('chat')" class="p-2 text-slate-400"><i class="fas fa-comments text-xl"></i></button>
+            <button onclick="showPage('settings')" class="p-2 text-slate-400"><i class="fas fa-cog text-xl"></i></button>
+        </div>
+    </div>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="sidebar w-64 fixed left-0 top-0 h-screen overflow-y-auto z-40">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold gradient-text mb-1">Forex AI</h1>
+                <p class="text-xs text-slate-400">Trading Analysis System</p>
+            </div>
+
+            <nav class="px-4 space-y-2">
+                <div class="nav-item active" onclick="showPage('dashboard')">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="showPage('market')">
+                    <i class="fas fa-globe w-5"></i>
+                    <span>Market Analysis</span>
+                </div>
+                <div class="nav-item" onclick="showPage('ai')">
+                    <i class="fas fa-brain w-5"></i>
+                    <span>AI Insights</span>
+                </div>
+                <div class="nav-item" onclick="showPage('backtest')">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Backtesting</span>
+                </div>
+                <div class="nav-item" onclick="showPage('risk')">
+                    <i class="fas fa-shield-alt w-5"></i>
+                    <span>Risk Management</span>
+                </div>
+                <div class="nav-item" onclick="showPage('chat')">
+                    <i class="fas fa-robot w-5"></i>
+                    <span>AI Chat</span>
+                </div>
+                <div class="nav-item" onclick="showPage('logs')">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span>Logs & Reports</span>
+                </div>
+                <div class="nav-item" onclick="showPage('settings')">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Settings</span>
+                </div>
+            </nav>
+
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-700">
+                <div class="flex items-center gap-3">
+                    <div class="status-dot status-online"></div>
+                    <span class="text-sm text-slate-400">System Online</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-2">v1.0.0 | Demo Mode</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-6 pb-24 md:pb-6">
+            <!-- Top Bar -->
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold">Dashboard</h2>
+                    <p id="current-time" class="text-sm text-slate-400"></p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="bg-slate-800 rounded-lg p-2 px-4">
+                        <span class="text-xs text-slate-400">Demo Balance</span>
+                        <p class="text-lg font-bold text-emerald-400">$10,000.00</p>
+                    </div>
+                    <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700">
+                        <i class="fas fa-moon text-slate-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Price Ticker -->
+            <div class="overflow-x-auto scroll-hide mb-6">
+                <div class="flex" id="price-ticker">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Pages -->
+            <div id="page-dashboard" class="page-content">
+                <!-- Stats Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="card">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-slate-400">Today's P&L</p>
+                                <p class="text-2xl font-bold text-emerald-400">+$0.00</p>
+                            </div>
+                            <i class="fas fa-chart-line text-emerald-400 text-xl"></i>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">0 trades today</p>
+                    </div>
+                    <div class="card">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-slate-400">Win Rate</p>
+                                <p class="text-2xl font-bold text-cyan-400">0.0%</p>
+                            </div>
+                            <i class="fas fa-percentage text-cyan-400 text-xl"></i>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">0 wins / 0 losses</p>
+                    </div>
+                    <div class="card">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-slate-400">AI Accuracy</p>
+                                <p class="text-2xl font-bold text-violet-400">0.0%</p>
+                            </div>
+                            <i class="fas fa-brain text-violet-400 text-xl"></i>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">0 predictions tracked</p>
+                    </div>
+                    <div class="card">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-slate-400">Max Drawdown</p>
+                                <p class="text-2xl font-bold text-rose-400">0.00%</p>
+                            </div>
+                            <i class="fas fa-arrow-trend-down text-rose-400 text-xl"></i>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2">Within safe limits</p>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Equity Curve</h3>
+                        <canvas id="equityChart" height="200"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">AI Sentiment Distribution</h3>
+                        <canvas id="sentimentChart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Analysis -->
+                <div class="card">
+                    <h3 class="text-lg font-semibold mb-4">Recent AI Analysis</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-slate-400 border-b border-slate-700">
+                                    <th class="pb-3">Pair</th>
+                                    <th class="pb-3">Sentiment</th>
+                                    <th class="pb-3">Confidence</th>
+                                    <th class="pb-3">Setup</th>
+                                    <th class="pb-3">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analysis-table">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-market" class="page-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="card mb-6">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-semibold">Price Chart</h3>
+                                <select id="chart-symbol" class="bg-slate-800 border border-slate-600 rounded px-3 py-1 text-sm">
+                                    <option>EURUSD</option>
+                                    <option>GBPUSD</option>
+                                    <option>USDJPY</option>
+                                </select>
+                            </div>
+                            <canvas id="priceChart" height="300"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card mb-6">
+                            <h3 class="text-lg font-semibold mb-4">Technical Indicators</h3>
+                            <div class="space-y-3" id="indicators-panel">
+                                <div class="flex justify-between items-center p-3 bg-slate-800 rounded-lg">
+                                    <span class="text-sm">RSI (14)</span>
+                                    <span class="font-mono text-cyan-400">55.32</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-slate-800 rounded-lg">
+                                    <span class="text-sm">MACD</span>
+                                    <span class="font-mono text-emerald-400">+0.0025</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-slate-800 rounded-lg">
+                                    <span class="text-sm">ATR (14)</span>
+                                    <span class="font-mono text-slate-400">0.0042</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-slate-800 rounded-lg">
+                                    <span class="text-sm">BB Width</span>
+                                    <span class="font-mono text-slate-400">0.0085</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3 class="text-lg font-semibold mb-4">Key Levels</h3>
+                            <div class="space-y-2">
+                                <div class="p-2 bg-rose-900/30 border border-rose-700/50 rounded text-sm">
+                                    <span class="text-rose-400">R3:</span> 1.0950
+                                </div>
+                                <div class="p-2 bg-rose-900/20 border border-rose-700/30 rounded text-sm">
+                                    <span class="text-rose-400">R2:</span> 1.0920
+                                </div>
+                                <div class="p-2 bg-rose-900/10 border border-rose-700/20 rounded text-sm">
+                                    <span class="text-rose-400">R1:</span> 1.0890
+                                </div>
+                                <div class="p-2 bg-cyan-900/10 border border-cyan-700/20 rounded text-sm">
+                                    <span class="text-cyan-400">Pivot:</span> 1.0870
+                                </div>
+                                <div class="p-2 bg-emerald-900/10 border border-emerald-700/20 rounded text-sm">
+                                    <span class="text-emerald-400">S1:</span> 1.0850
+                                </div>
+                                <div class="p-2 bg-emerald-900/20 border border-emerald-700/30 rounded text-sm">
+                                    <span class="text-emerald-400">S2:</span> 1.0820
+                                </div>
+                                <div class="p-2 bg-emerald-900/30 border border-emerald-700/50 rounded text-sm">
+                                    <span class="text-emerald-400">S3:</span> 1.0800
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-ai" class="page-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">AI Analysis Results</h3>
+                        <div id="ai-results" class="space-y-4">
+                            <div class="p-4 bg-slate-800 rounded-lg border-l-4 border-cyan-400">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h4 class="font-semibold">EURUSD - 1H</h4>
+                                        <p class="text-sm text-slate-400 mt-1">Bullish sentiment detected with 72% confidence</p>
+                                    </div>
+                                    <span class="px-2 py-1 bg-emerald-900/50 text-emerald-400 rounded text-xs">BUY</span>
+                                </div>
+                                <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+                                    <div class="bg-slate-900 rounded p-2">
+                                        <p class="text-slate-500">Entry</p>
+                                        <p class="font-mono text-cyan-400">1.0850</p>
+                                    </div>
+                                    <div class="bg-slate-900 rounded p-2">
+                                        <p class="text-slate-500">SL</p>
+                                        <p class="font-mono text-rose-400">1.0820</p>
+                                    </div>
+                                    <div class="bg-slate-900 rounded p-2">
+                                        <p class="text-slate-500">TP</p>
+                                        <p class="font-mono text-emerald-400">1.0920</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">AI Provider Usage</h3>
+                        <canvas id="aiUsageChart" height="200"></canvas>
+                        <div class="mt-4 space-y-2">
+                            <div class="flex justify-between items-center p-2 bg-slate-800 rounded">
+                                <span class="text-sm">Gemini 2.5 Flash</span>
+                                <span class="text-xs text-cyan-400">1,234 / 1,500 RPD</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-800 rounded">
+                                <span class="text-sm">Gemini 2.5 Pro</span>
+                                <span class="text-xs text-violet-400">12 / 50 RPD</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-800 rounded">
+                                <span class="text-sm">DeepSeek V4</span>
+                                <span class="text-xs text-emerald-400">45K / 5M tokens</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-backtest" class="page-content hidden">
+                <div class="card mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Strategy Backtesting</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="text-sm text-slate-400">Strategy</label>
+                            <select class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 mt-1">
+                                <option>MA Crossover (20/50)</option>
+                                <option>RSI Strategy (14)</option>
+                                <option>Bollinger Bands (20,2)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm text-slate-400">Symbol</label>
+                            <select class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 mt-1">
+                                <option>EURUSD</option>
+                                <option>GBPUSD</option>
+                                <option>USDJPY</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm text-slate-400">Period</label>
+                            <select class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 mt-1">
+                                <option>Last 6 Months</option>
+                                <option>Last 1 Year</option>
+                                <option>Last 2 Years</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="bg-cyan-500 hover:bg-cyan-600 text-white px-6 py-2 rounded-lg font-semibold transition">
+                        <i class="fas fa-play mr-2"></i>Run Backtest
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 bg-slate-800 rounded-lg text-center">
+                                <p class="text-xs text-slate-400">Total Return</p>
+                                <p class="text-xl font-bold text-emerald-400">+12.5%</p>
+                            </div>
+                            <div class="p-3 bg-slate-800 rounded-lg text-center">
+                                <p class="text-xs text-slate-400">Sharpe Ratio</p>
+                                <p class="text-xl font-bold text-cyan-400">1.85</p>
+                            </div>
+                            <div class="p-3 bg-slate-800 rounded-lg text-center">
+                                <p class="text-xs text-slate-400">Max Drawdown</p>
+                                <p class="text-xl font-bold text-rose-400">-5.2%</p>
+                            </div>
+                            <div class="p-3 bg-slate-800 rounded-lg text-center">
+                                <p class="text-xs text-slate-400">Win Rate</p>
+                                <p class="text-xl font-bold text-violet-400">58.3%</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Equity Curve</h3>
+                        <canvas id="backtestEquityChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-risk" class="page-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Risk Limits</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Max Risk/Trade (1%)</span>
+                                    <span class="text-emerald-400">0.8%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-emerald-400 h-2 rounded-full" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Daily Loss Limit (3%)</span>
+                                    <span class="text-emerald-400">0.0%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-emerald-400 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Max Drawdown (10%)</span>
+                                    <span class="text-emerald-400">0.0%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 rounded-full h-2">
+                                    <div class="bg-emerald-400 h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Portfolio Exposure</h3>
+                        <canvas id="exposureChart" height="200"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Correlation Matrix</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs">
+                                <thead>
+                                    <tr class="text-slate-400">
+                                        <th class="pb-2"></th>
+                                        <th class="pb-2">EUR</th>
+                                        <th class="pb-2">GBP</th>
+                                        <th class="pb-2">JPY</th>
+                                        <th class="pb-2">CHF</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr><td class="text-left text-slate-400 py-1">EUR</td><td>1.00</td><td>0.85</td><td>-0.45</td><td>0.72</td></tr>
+                                    <tr><td class="text-left text-slate-400 py-1">GBP</td><td>0.85</td><td>1.00</td><td>-0.38</td><td>0.68</td></tr>
+                                    <tr><td class="text-left text-slate-400 py-1">JPY</td><td>-0.45</td><td>-0.38</td><td>1.00</td><td>-0.52</td></tr>
+                                    <tr><td class="text-left text-slate-400 py-1">CHF</td><td>0.72</td><td>0.68</td><td>-0.52</td><td>1.00</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-chat" class="page-content hidden">
+                <div class="card h-[calc(100vh-200px)] flex flex-col">
+                    <div class="flex items-center gap-3 mb-4 pb-4 border-b border-slate-700">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center">
+                            <i class="fas fa-robot text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">AI Trading Assistant</h3>
+                            <p class="text-xs text-slate-400">Powered by Gemini 2.5 & DeepSeek V4</p>
+                        </div>
+                        <div class="ml-auto">
+                            <span class="status-dot status-online"></span>
+                            <span class="text-xs text-emerald-400">Online</span>
+                        </div>
+                    </div>
+
+                    <div id="chat-messages" class="flex-1 overflow-y-auto space-y-4 mb-4 scroll-hide">
+                        <div class="chat-message chat-ai">
+                            <p class="text-sm">Hello! I am your AI trading assistant. I can analyze market data, identify patterns, assess risks, and suggest trade setups. How can I help you today?</p>
+                            <p class="text-xs text-slate-500 mt-1">Just now</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input 
+                            type="text" 
+                            id="chat-input" 
+                            placeholder="Ask about EURUSD analysis, risk assessment, or strategy ideas..."
+                            class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-400"
+                        >
+                        <button onclick="sendMessage()" class="bg-cyan-500 hover:bg-cyan-600 text-white px-6 py-3 rounded-lg transition">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-logs" class="page-content hidden">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">System Logs</h3>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1 bg-slate-800 rounded text-xs hover:bg-slate-700">All</button>
+                            <button class="px-3 py-1 bg-slate-800 rounded text-xs hover:bg-slate-700">Trades</button>
+                            <button class="px-3 py-1 bg-slate-800 rounded text-xs hover:bg-slate-700">AI</button>
+                            <button class="px-3 py-1 bg-slate-800 rounded text-xs hover:bg-slate-700">Errors</button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-96">
+                        <div class="space-y-1" id="log-entries">
+                            <p><span class="text-slate-500">[2026-05-14 09:00:00]</span> <span class="text-cyan-400">INFO</span> System initialized successfully</p>
+                            <p><span class="text-slate-500">[2026-05-14 09:00:01]</span> <span class="text-cyan-400">INFO</span> Data sources initialized: 5 active</p>
+                            <p><span class="text-slate-500">[2026-05-14 09:00:02]</span> <span class="text-emerald-400">INFO</span> AI engine ready: Gemini + DeepSeek</p>
+                            <p><span class="text-slate-500">[2026-05-14 09:05:00]</span> <span class="text-cyan-400">INFO</span> Data collection cycle completed</p>
+                            <p><span class="text-slate-500">[2026-05-14 09:15:00]</span> <span class="text-violet-400">INFO</span> AI analysis: EURUSD bullish (72%)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-settings" class="page-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">System Configuration</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-sm text-slate-400 block mb-1">Environment</label>
+                                <select class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2">
+                                    <option>Development</option>
+                                    <option>Production</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-400 block mb-1">Log Level</label>
+                                <select class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2">
+                                    <option>DEBUG</option>
+                                    <option selected>INFO</option>
+                                    <option>WARNING</option>
+                                    <option>ERROR</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Demo Trading</span>
+                                <button class="w-12 h-6 bg-slate-700 rounded-full relative transition" onclick="this.classList.toggle('bg-cyan-500'); this.classList.toggle('bg-slate-700')">
+                                    <span class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition transform translate-x-0"></span>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">AI Analysis</span>
+                                <button class="w-12 h-6 bg-cyan-500 rounded-full relative transition">
+                                    <span class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition transform translate-x-6"></span>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">Email Notifications</span>
+                                <button class="w-12 h-6 bg-cyan-500 rounded-full relative transition">
+                                    <span class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition transform translate-x-6"></span>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm">GitHub Auto-Commit</span>
+                                <button class="w-12 h-6 bg-cyan-500 rounded-full relative transition">
+                                    <span class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition transform translate-x-6"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-4">Risk Parameters</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-sm text-slate-400 block mb-1">Max Risk per Trade (%)</label>
+                                <input type="number" value="1.0" step="0.1" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2">
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-400 block mb-1">Max Daily Loss (%)</label>
+                                <input type="number" value="3.0" step="0.1" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2">
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-400 block mb-1">Max Weekly Loss (%)</label>
+                                <input type="number" value="5.0" step="0.1" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2">
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-400 block mb-1">Max Drawdown (%)</label>
+                                <input type="number" value="10.0" step="0.5" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2">
+                            </div>
+                            <div>
+                                <label class="text-sm text-slate-400 block mb-1">Min Risk:Reward</label>
+                                <input type="number" value="1.5" step="0.1" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Page Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.getElementById('page-' + pageName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const titles = {
+                'dashboard': 'Dashboard',
+                'market': 'Market Analysis',
+                'ai': 'AI Insights',
+                'backtest': 'Backtesting',
+                'risk': 'Risk Management',
+                'chat': 'AI Chat',
+                'logs': 'Logs & Reports',
+                'settings': 'Settings'
+            };
+            document.getElementById('page-title').textContent = titles[pageName] || 'Dashboard';
+        }
+
+        // Update Time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toUTCString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Price Ticker
+        const pairs = [
+            {symbol: 'EURUSD', bid: 1.0850, ask: 1.0852, change: 0.15},
+            {symbol: 'GBPUSD', bid: 1.2650, ask: 1.2653, change: -0.25},
+            {symbol: 'USDJPY', bid: 151.50, ask: 151.52, change: 0.10},
+            {symbol: 'USDCHF', bid: 0.9050, ask: 0.9053, change: -0.05},
+            {symbol: 'AUDUSD', bid: 0.6650, ask: 0.6653, change: 0.30},
+            {symbol: 'USDCAD', bid: 1.3650, ask: 1.3653, change: -0.10},
+            {symbol: 'NZDUSD', bid: 0.6050, ask: 0.6053, change: 0.20},
+            {symbol: 'EURGBP', bid: 0.8580, ask: 0.8583, change: 0.05},
+        ];
+
+        function updateTicker() {
+            const ticker = document.getElementById('price-ticker');
+            ticker.innerHTML = pairs.map(p => `
+                <div class="ticker-item">
+                    <span class="font-bold text-sm">${p.symbol}</span>
+                    <span class="font-mono text-xs ${p.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${p.bid.toFixed(p.symbol.includes('JPY') ? 2 : 4)}
+                    </span>
+                    <span class="text-xs ${p.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                        <i class="fas fa-${p.change >= 0 ? 'arrow-up' : 'arrow-down'}"></i>
+                        ${Math.abs(p.change).toFixed(2)}%
+                    </span>
+                </div>
+            `).join('');
+        }
+        updateTicker();
+
+        // Simulate price updates
+        setInterval(() => {
+            pairs.forEach(p => {
+                const change = (Math.random() - 0.5) * 0.001;
+                p.bid += change;
+                p.ask = p.bid + 0.0002;
+                p.change += (Math.random() - 0.5) * 0.05;
+            });
+            updateTicker();
+        }, 3000);
+
+        // Analysis Table
+        const analysisData = [
+            {pair: 'EURUSD', sentiment: 'Bullish', confidence: 72, setup: 'BUY', time: '09:15'},
+            {pair: 'GBPUSD', sentiment: 'Bearish', confidence: 65, setup: 'SELL', time: '09:12'},
+            {pair: 'USDJPY', sentiment: 'Neutral', confidence: 45, setup: 'HOLD', time: '09:10'},
+            {pair: 'AUDUSD', sentiment: 'Bullish', confidence: 58, setup: 'BUY', time: '09:08'},
+            {pair: 'USDCAD', sentiment: 'Bearish', confidence: 61, setup: 'SELL', time: '09:05'},
+        ];
+
+        function updateAnalysisTable() {
+            const tbody = document.getElementById('analysis-table');
+            tbody.innerHTML = analysisData.map(a => `
+                <tr class="border-b border-slate-800">
+                    <td class="py-3 font-semibold">${a.pair}</td>
+                    <td class="py-3">
+                        <span class="px-2 py-1 rounded text-xs ${
+                            a.sentiment === 'Bullish' ? 'bg-emerald-900/50 text-emerald-400' :
+                            a.sentiment === 'Bearish' ? 'bg-rose-900/50 text-rose-400' :
+                            'bg-slate-700 text-slate-400'
+                        }">${a.sentiment}</span>
+                    </td>
+                    <td class="py-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-16 bg-slate-700 rounded-full h-2">
+                                <div class="bg-cyan-400 h-2 rounded-full" style="width: ${a.confidence}%"></div>
+                            </div>
+                            <span class="text-xs">${a.confidence}%</span>
+                        </div>
+                    </td>
+                    <td class="py-3">
+                        <span class="px-2 py-1 rounded text-xs ${
+                            a.setup === 'BUY' ? 'bg-emerald-900/50 text-emerald-400' :
+                            a.setup === 'SELL' ? 'bg-rose-900/50 text-rose-400' :
+                            'bg-slate-700 text-slate-400'
+                        }">${a.setup}</span>
+                    </td>
+                    <td class="py-3 text-slate-400 text-xs">${a.time}</td>
+                </tr>
+            `).join('');
+        }
+        updateAnalysisTable();
+
+        // Chat Functionality
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const messagesDiv = document.getElementById('chat-messages');
+
+            // User message
+            messagesDiv.innerHTML += `
+                <div class="chat-message chat-user">
+                    <p class="text-sm">${message}</p>
+                    <p class="text-xs text-slate-500 mt-1 text-right">Just now</p>
+                </div>
+            `;
+
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            // Simulate AI response
+            setTimeout(() => {
+                const responses = [
+                    "Based on current technical indicators, EURUSD shows mixed signals. The RSI is at 55, indicating neutral momentum. Consider waiting for clearer direction.",
+                    "Risk assessment complete. The proposed trade has a favorable 1.75:1 risk-reward ratio. However, volatility is elevated due to upcoming NFP data.",
+                    "Pattern recognition detected a potential bullish engulfing on the 4H chart for GBPUSD. Confidence level: 68%. Monitor for confirmation.",
+                    "Portfolio correlation analysis shows 85% correlation between EURUSD and GBPUSD positions. Consider reducing exposure to avoid concentration risk."
+                ];
+
+                messagesDiv.innerHTML += `
+                    <div class="chat-message chat-ai">
+                        <p class="text-sm">${responses[Math.floor(Math.random() * responses.length)]}</p>
+                        <p class="text-xs text-slate-500 mt-1">Just now</p>
+                    </div>
+                `;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }, 1500);
+        }
+
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Charts
+        function initCharts() {
+            // Equity Curve
+            const equityCtx = document.getElementById('equityChart').getContext('2d');
+            new Chart(equityCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 30}, (_, i) => `Day ${i+1}`),
+                    datasets: [{
+                        label: 'Equity',
+                        data: Array.from({length: 30}, () => 10000 + Math.random() * 500 - 250),
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { display: false },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+
+            // Sentiment Chart
+            const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+            new Chart(sentimentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Bullish', 'Bearish', 'Neutral'],
+                    datasets: [{
+                        data: [35, 25, 40],
+                        backgroundColor: ['#10b981', '#ef4444', '#64748b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }
+                }
+            });
+
+            // AI Usage Chart
+            const aiCtx = document.getElementById('aiUsageChart').getContext('2d');
+            new Chart(aiCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Gemini Flash', 'Gemini Pro', 'DeepSeek'],
+                    datasets: [{
+                        label: 'Requests',
+                        data: [1234, 12, 45000],
+                        backgroundColor: ['#00d4ff', '#7c3aed', '#10b981']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+
+            // Price Chart
+            const priceCtx = document.getElementById('priceChart').getContext('2d');
+            new Chart(priceCtx, {
+                type: 'candlestick',
+                data: {
+                    datasets: [{
+                        label: 'EURUSD',
+                        data: Array.from({length: 50}, (_, i) => ({
+                            x: i,
+                            o: 1.08 + Math.random() * 0.01,
+                            h: 1.08 + Math.random() * 0.015,
+                            l: 1.08 + Math.random() * 0.005,
+                            c: 1.08 + Math.random() * 0.01
+                        }))
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Backtest Equity
+            const backtestCtx = document.getElementById('backtestEquityChart').getContext('2d');
+            new Chart(backtestCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 100}, (_, i) => i),
+                    datasets: [{
+                        label: 'Strategy Equity',
+                        data: Array.from({length: 100}, (_, i) => 10000 * (1 + 0.001 * i + Math.sin(i * 0.1) * 0.05)),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Buy & Hold',
+                        data: Array.from({length: 100}, (_, i) => 10000 * (1 + 0.0008 * i)),
+                        borderColor: '#64748b',
+                        borderDash: [5, 5],
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: '#94a3b8' } } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+
+            // Exposure Chart
+            const exposureCtx = document.getElementById('exposureChart').getContext('2d');
+            new Chart(exposureCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['EURUSD', 'GBPUSD', 'USDJPY', 'Cash'],
+                    datasets: [{
+                        data: [30, 20, 15, 35],
+                        backgroundColor: ['#00d4ff', '#7c3aed', '#f59e0b', '#64748b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', initCharts);
+
+        // Theme Toggle
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+        }
+
+        // WebSocket Connection (for real-time updates)
+        let ws;
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:8000/ws');
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                ws.send(JSON.stringify({action: 'subscribe'}));
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                console.log('WebSocket message:', data);
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected, reconnecting...');
+                setTimeout(connectWebSocket, 5000);
+            };
+        }
+
+        // connectWebSocket(); // Uncomment when backend is running
+    </script>
+</body>
+</html>
