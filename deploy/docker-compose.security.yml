@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  tango-engine:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.hardened
+    image: tango-engine:hardened
+    container_name: tango_quant_hft
+    restart: unless-stopped
+    
+    # --------------------------------------------------------------------------
+    # Zero-Trust Immutable Container Constraints
+    # --------------------------------------------------------------------------
+    read_only: true
+    user: "10001:10001"
+    
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:unconfined # or custom seccomp profile
+      
+    cap_drop:
+      - ALL
+    cap_add:
+      - IPC_LOCK # Required for mlock() in EnclaveSigningVault
+      
+    # Non-executable, isolated volatile scratch storage
+    tmpfs:
+      - /tmp:size=64M,noexec,nosuid,nodev
+
+    # Append-only persistent volumes
+    volumes:
+      - tango_logs:/home/tango/data/logs:rw
+      - tango_storage:/home/tango/data/storage:rw
+      - tango_redis:/home/tango/data/redis:rw
+      
+    # Bind cockpit ONLY to internal private mesh or localhost
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    # CPU & RAM resource containment ($15 VPS production profile)
+    deploy:
+      resources:
+        limits:
+          cpus: '1.8'
+          memory: 1500M
+        reservations:
+          cpus: '1.0'
+          memory: 800M
+
+volumes:
+  tango_logs:
+    driver: local
+  tango_storage:
+    driver: local
+  tango_redis:
+    driver: local

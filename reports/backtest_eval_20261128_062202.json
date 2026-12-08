@@ -1,0 +1,30 @@
+{
+  "decision": "VALIDATION_REQUIRED",
+  "verdict": "Refine",
+  "quality_score": 60,
+  "blocking_reasons": [
+    "short_test_period"
+  ],
+  "expectancy_pct": 0.2122,
+  "profit_factor": 1.471,
+  "profit_factor_status": "FINITE",
+  "profit_factor_score": 1,
+  "dimensions": {
+    "sample_size": 15,
+    "expectancy": 4,
+    "risk_management": 11,
+    "robustness": 10,
+    "execution_realism": 20
+  },
+  "inputs": {
+    "total_trades": 132,
+    "win_rate": 47.0,
+    "avg_win_pct": 1.41,
+    "avg_loss_pct": 0.85,
+    "max_drawdown_pct": 8.5,
+    "years_tested": 0.5,
+    "num_parameters": 3,
+    "slippage_tested": true,
+    "max_acceptable_drawdown_pct": 50.0
+  }
+}

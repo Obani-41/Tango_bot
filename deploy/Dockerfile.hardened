@@ -1,0 +1,56 @@
+# ==============================================================================
+# TANGO INSTITUTIONAL HARDENED IMMUTABLE CONTAINER
+# Multi-stage build with distroless/non-root execution and read-only root filesystem
+# ==============================================================================
+
+FROM python:3.13-slim-bookworm AS builder
+
+WORKDIR /build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libssl-dev \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+COPY . .
+RUN bash scripts/build_c_extensions.sh
+
+# ------------------------------------------------------------------------------
+# Final Hardened Production Image
+# ------------------------------------------------------------------------------
+FROM python:3.13-slim-bookworm AS production
+
+# Install only minimal runtime crypto library
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libssl3 \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root dedicated service user
+RUN groupadd -g 10001 tango && \
+    useradd -u 10001 -g tango -s /bin/false -M -d /home/tango tango
+
+WORKDIR /home/tango/app
+
+# Copy dependencies and precompiled binaries
+COPY --from=builder /install /usr/local
+COPY --from=builder /build/tango /home/tango/app/tango
+COPY --from=builder /build/scripts /home/tango/app/scripts
+
+# Pre-create writable data mount points with strict permissions
+RUN mkdir -p /home/tango/data/logs /home/tango/data/storage /home/tango/data/redis && \
+    chown -R tango:tango /home/tango/data && \
+    chmod -R 700 /home/tango/data
+
+USER 10001:10001
+ENV PYTHONPATH=/home/tango/app
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Expose internal port only (intended for WireGuard/internal mesh binding)
+EXPOSE 8000
+
+ENTRYPOINT ["python3", "-O", "/home/tango/app/tango/main.py", "8000"]

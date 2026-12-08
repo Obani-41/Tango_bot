@@ -1,0 +1,52 @@
+[Unit]
+Description=Tango Institutional Multi-Exchange HFT & Quant Engine ($15 VPS Production Profile)
+After=network.target network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=tango
+Group=tango
+WorkingDirectory=/home/user
+Environment="PYTHONPATH=/home/user"
+Environment="PYTHONOPTIMIZE=2"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+Environment="PYTHONUNBUFFERED=1"
+Environment="TANGO_VPS_BUDGET=15"
+Environment="MALLOC_ARENA_MAX=4"
+Environment="TANGO_DB_PATH=/home/user/tango/storage/tango_store.db"
+
+# Dedicated CPU Core Pinning: Python runtime on 0-1, native engine pinned to isolated cores
+CPUAffinity=0 1
+Nice=-5
+
+# Filesystem Hardening & Protection
+ProtectSystem=strict
+ProtectHome=read-only
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+# Write permissions restricted exclusively to logging, storage WAL, and redis state
+ReadWritePaths=/home/user/tango/logs /home/user/tango/storage /home/user/tango/redis
+
+# Memory Safeguard (Max 1.6GB RAM for engine on 2GB-4GB VPS)
+MemoryMax=1600M
+MemoryHigh=1300M
+
+# mlock page pinning for EnclaveSigningVault
+LimitMEMLOCK=67108864
+LimitNOFILE=65536
+
+ExecStart=/usr/local/bin/python3 -O /home/user/tango/main.py 8000
+Restart=always
+RestartSec=3s
+KillMode=mixed
+TimeoutStopSec=10s
+
+[Install]
+WantedBy=multi-user.target

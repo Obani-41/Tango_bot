@@ -1,0 +1,130 @@
+{
+  "supervisor": "TANGO_ENTERPRISE_SUPERVISOR_V3",
+  "version": "3.0.0",
+  "uptime_seconds": 86681.6,
+  "total_checks": 5814,
+  "total_errors": 314,
+  "auto_restarts": 0,
+  "remediations_executed": 120,
+  "status": "HEALTHY",
+  "server_port": 8000,
+  "server_pid": 1927,
+  "server_latency_ms": 1.58,
+  "server_memory_rss_mb": 199.8,
+  "system_ram_available_mb": 1352.49,
+  "sqlite_wal_kb": 0,
+  "system_ram": {
+    "total_mb": 1982.83,
+    "available_mb": 1352.49,
+    "cached_mb": 869.02,
+    "processes_rss_total_mb": 199.8
+  },
+  "network_bandwidth": {
+    "rx_rate_kbps": 1.01,
+    "tx_rate_kbps": 1.52
+  },
+  "supervised_processes": [
+    {
+      "pid": 491,
+      "ppid": 0,
+      "name": "python",
+      "state": "S (sleeping)",
+      "cmdline": "/root/.server/.venv/bin/python /root/.server/.venv/bin/uvicorn main:app --host 0.0.0.0 --port 49999 --workers 1 --no-acc",
+      "threads": 5,
+      "rss_mb": 61.24,
+      "vsz_mb": 167.68,
+      "open_fds": 0,
+      "is_zombie": false,
+      "is_supervisor": false
+    },
+    {
+      "pid": 1927,
+      "ppid": 0,
+      "name": "python3",
+      "state": "R (running)",
+      "cmdline": "/usr/local/bin/python3 /home/user/scripts/watchdog.py --port 8000 --interval 3.0",
+      "threads": 2,
+      "rss_mb": 30.49,
+      "vsz_mb": 110.57,
+      "open_fds": 6,
+      "is_zombie": false,
+      "is_supervisor": true
+    },
+    {
+      "pid": 23414,
+      "ppid": 0,
+      "name": "bash",
+      "state": "S (sleeping)",
+      "cmdline": "bash -c bash \"$0/run.cmd\" > \"$0/out.log\" 2>&1; echo $? > \"$0/exit\" /tmp/arena-workspace/procs/tango-trading-api-1206c710",
+      "threads": 1,
+      "rss_mb": 2.89,
+      "vsz_mb": 3.96,
+      "open_fds": 6,
+      "is_zombie": false,
+      "is_supervisor": false
+    },
+    {
+      "pid": 23415,
+      "ppid": 0,
+      "name": "bash",
+      "state": "S (sleeping)",
+      "cmdline": "bash /tmp/arena-workspace/procs/tango-trading-api-1206c710/run.cmd",
+      "threads": 1,
+      "rss_mb": 2.93,
+      "vsz_mb": 3.96,
+      "open_fds": 7,
+      "is_zombie": false,
+      "is_supervisor": false
+    },
+    {
+      "pid": 23416,
+      "ppid": 0,
+      "name": "python3",
+      "state": "S (sleeping)",
+      "cmdline": "/usr/local/bin/python3 /usr/local/bin/uvicorn tango.api.app:app --host 0.0.0.0 --port 8000",
+      "threads": 7,
+      "rss_mb": 102.29,
+      "vsz_mb": 485.79,
+      "open_fds": 19,
+      "is_zombie": false,
+      "is_supervisor": false
+    }
+  ],
+  "storage_subsystem": {
+    "disk_total_mb": 25023.0,
+    "disk_used_mb": 5515.0,
+    "disk_free_mb": 19507.0,
+    "disk_used_pct": 22.0,
+    "inode_used_pct": 2.1,
+    "sqlite_db_kb": 5740,
+    "sqlite_wal_kb": 0,
+    "sqlite_shm_kb": 0,
+    "duckdb_flight_recorder_kb": 268,
+    "is_wal_bloated": false,
+    "is_disk_critical": false
+  },
+  "network_sockets": {
+    "socket_counts": {
+      "LISTEN": 28,
+      "ESTABLISHED": 27,
+      "TIME_WAIT": 55,
+      "CLOSE_WAIT": 0,
+      "TOTAL": 110
+    },
+    "has_socket_leak": false,
+    "established_connections": 27,
+    "close_wait_leaks": 0,
+    "time_wait_sockets": 55
+  },
+  "trading_invariants": {
+    "micro_capital_floor_safe": true,
+    "strategy_stage_compliance": true,
+    "order_to_trade_ratio_safe": true,
+    "active_equity_usdt": 718909.25,
+    "unpromoted_live_strategies_count": 0,
+    "order_to_trade_ratio": 5.52,
+    "violation_details": []
+  },
+  "last_check_timestamp": "2026-12-08T14:31:26.685450+00:00",
+  "details": "Server HTTP API responding cleanly."
+}

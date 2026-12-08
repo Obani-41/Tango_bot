@@ -1,0 +1,15 @@
+/* TANGO SOVEREIGN HFT - LINKER VERSION SCRIPT & ODR ISOLATION MAP
+ * Enforces strict symbol visibility and ODR boundary isolation:
+ * Only explicitly exposed C ABI entry points (fast_*) and Python extension
+ * initialization entry points (PyInit_*) are exported to the dynamic symbol table (.dynsym).
+ * All internal OpenSSL (EVP_*, HMAC_*), SIMD JSON, C++ stdlib, and runtime symbols
+ * are demoted to local visibility (local: *), guaranteeing zero collisions with Python 3.13
+ * wheels (e.g. cryptography, numpy, or cffi).
+ */
+{
+    global:
+        fast_*;
+        PyInit_*;
+    local:
+        *;
+};

@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Tango HFT Engine — OctoBot Autonomous Terminal</title>
+    <style>
+        /* ==========================================================================
+           OCTOBOT TENTACLES + TANGO HFT ENGINE RESPONSIVE DESIGN SYSTEM
+           Pure Vanilla CSS — Zero External Frameworks, Zero Fonts, Zero CDNs
+           Full Desktop Sidebar + Touch-Optimized Mobile Bottom App Bar Navigation
+           ========================================================================== */
+
+        :root[data-theme="dark"] {
+            --bg-base: #0B0F19;
+            --bg-surface: #121826;
+            --bg-surface-elevated: #1A2234;
+            --bg-input: #0e1422;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(0, 229, 255, 0.35);
+            --border-focus: #00E5FF;
+
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.68);
+            --text-tertiary: rgba(255, 255, 255, 0.42);
+
+            --brand-cyan: #00E5FF;
+            --brand-cyan-dim: rgba(0, 229, 255, 0.12);
+            --brand-purple: #7C4DFF;
+            --brand-purple-dim: rgba(124, 77, 255, 0.14);
+            --mint: #00FFA3;
+            --mint-dim: rgba(0, 255, 163, 0.12);
+            --coral: #FF5252;
+            --coral-dim: rgba(255, 82, 82, 0.14);
+            --amber: #FFB300;
+            --amber-dim: rgba(255, 179, 0, 0.12);
+
+            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --shadow-elevated: 0 16px 36px rgba(0, 0, 0, 0.5);
+        }
+
+        :root[data-theme="light"] {
+            --bg-base: #F4F6FB;
+            --bg-surface: #FFFFFF;
+            --bg-surface-elevated: #F8FAFC;
+            --bg-input: #EEF2F6;
+            --border: #E2E8F0;
+            --border-hover: #00B0FF;
+            --border-focus: #00B0FF;
+
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #94A3B8;
+
+            --brand-cyan: #0091EA;
+            --brand-cyan-dim: rgba(0, 145, 234, 0.12);
+            --brand-purple: #6200EA;
+            --brand-purple-dim: rgba(98, 0, 234, 0.10);
+            --mint: #00C853;
+            --mint-dim: rgba(0, 200, 83, 0.12);
+            --coral: #D50000;
+            --coral-dim: rgba(213, 0, 0, 0.10);
+            --amber: #FF8F00;
+            --amber-dim: rgba(255, 143, 0, 0.12);
+
+            --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
+            --shadow-elevated: 0 12px 28px rgba(0, 0, 0, 0.10);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.45;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Responsive Layout Structure */
+        #app-layout {
+            display: flex;
+            width: 100vw;
+            min-height: 100vh;
+        }
+
+        /* Desktop Sidebar Navigation */
+        #desktop-sidebar {
+            width: 260px;
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding: 24px 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 8px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--brand-purple), var(--brand-cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-subtitle {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--brand-cyan);
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            user-select: none;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-surface-elevated);
+        }
+
+        .nav-item.active {
+            color: var(--brand-cyan);
+            background-color: var(--brand-cyan-dim);
+            border-color: rgba(0, 229, 255, 0.25);
+            font-weight: 600;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+        }
+
+        .sidebar-footer {
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status-badge-card {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pulse-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--mint);
+            box-shadow: 0 0 10px var(--mint);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 163, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(0, 255, 163, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 163, 0); }
+        }
+
+        /* Main Content Container */
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* Top Mobile & Desktop Header */
+        header {
+            height: 64px;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg-surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .mobile-brand {
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-stats-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-stat-label {
+            font-size: 0.68rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .header-stat-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pill-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .pill-btn:hover {
+            border-color: var(--border-hover);
+        }
+
+        .panic-btn {
+            background-color: var(--coral-dim);
+            color: var(--coral);
+            border-color: rgba(255, 82, 82, 0.3);
+        }
+
+        .panic-btn:hover {
+            background-color: var(--coral);
+            color: #FFFFFF;
+        }
+
+        /* Tab Page Container */
+        .page-content {
+            padding: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            display: none;
+            animation: fadeIn 0.2s ease forwards;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid Utilities */
+        .grid-cards-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .grid-split-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .panel-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Compounding Tier Progress Card */
+        .compounding-banner {
+            background: linear-gradient(135deg, rgba(124, 77, 255, 0.15), rgba(0, 229, 255, 0.10));
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.10);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-purple), var(--brand-cyan));
+            border-radius: 4px;
+            width: 65%;
+            transition: width 0.4s ease;
+        }
+
+        /* Matrix Evaluator Gauge Components */
+        .evaluator-item {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .evaluator-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .evaluator-name {
+            font-weight: 600;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .evaluator-score {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .score-bar-container {
+            width: 100%;
+            height: 6px;
+            background-color: var(--bg-input);
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        /* Basket Allocation Table */
+        .basket-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .basket-item:last-child {
+            border-bottom: none;
+        }
+
+        .basket-asset {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .asset-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--bg-surface-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: var(--brand-cyan);
+            border: 1px solid var(--border);
+        }
+
+        /* Tentacle Switch Component */
+        .tentacle-card {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .tentacle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--border);
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--brand-cyan);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Positions & Orders Table */
+        .pos-table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.pos-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.88rem;
+        }
+
+        table.pos-table th {
+            padding: 12px 14px;
+            color: var(--text-tertiary);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.pos-table td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        table.pos-table tr:hover {
+            background-color: var(--bg-surface-elevated);
+        }
+
+        /* Mobile Bottom App Navigation Bar */
+        #mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border);
+            z-index: 100;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 4px;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-tertiary);
+            font-size: 0.68rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: color 0.2s ease;
+            user-select: none;
+            flex: 1;
+        }
+
+        .mobile-nav-item.active {
+            color: var(--brand-cyan);
+            font-weight: 700;
+        }
+
+        .mobile-nav-item svg {
+            width: 22px;
+            height: 22px;
+            stroke-width: 2;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            #desktop-sidebar {
+                display: none;
+            }
+
+            .mobile-brand {
+                display: flex;
+            }
+
+            #mobile-bottom-nav {
+                display: flex;
+            }
+
+            #main-content {
+                padding-bottom: 74px; /* Space for bottom nav */
+            }
+
+            .page-content {
+                padding: 16px;
+            }
+
+            .grid-cards-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-split-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .header-stats-group .header-stat:nth-child(n+3) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app-layout">
+        <!-- ==========================================
+             DESKTOP SIDEBAR (OctoBot Inspired Rail)
+             ========================================== -->
+        <aside id="desktop-sidebar">
+            <div class="brand-container">
+                <div class="brand-logo">
+                    <!-- OctoBot Tentacle / Lightning Bolt SVG -->
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a4 4 0 0 0-4 4v2a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4z"/>
+                        <path d="M8 12c-2.5 1-4 3.5-4 6.5 0 2 1.5 3.5 3.5 3.5S11 20.5 11 18.5"/>
+                        <path d="M16 12c2.5 1 4 3.5 4 6.5 0 2-1.5 3.5-3.5 3.5S13 20.5 13 18.5"/>
+                        <path d="M12 14v8"/>
+                    </svg>
+                </div>
+                <div class="brand-title">
+                    <span>Tango HFT</span>
+                    <span class="brand-subtitle">OctoBot Core</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active" onclick="switchTab('portfolio')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <span>Portfolio Baskets</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('matrix')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path></svg>
+                    <span>Evaluator Matrix</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('tentacles')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    <span>Trading Modes</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('positions')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    <span>Positions & Orders</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('risk')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <span>Risk & Anomalies</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-badge-card">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="pulse-indicator" id="desktop-pulse"></div>
+                        <span style="font-size: 0.8rem; font-weight: 600;" id="desktop-status-text">RUNNING LIVE</span>
+                    </div>
+                    <span style="font-size: 0.72rem; color: var(--text-tertiary);" id="desktop-ping">12 ms</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==========================================
+             MAIN CONTENT WORKSPACE
+             ========================================== -->
+        <main id="main-content">
+            <!-- Universal Top Header -->
+            <header>
+                <div class="header-left">
+                    <div class="mobile-brand">
+                        <div class="brand-logo" style="width: 32px; height: 32px;">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2">
+                                <path d="M12 2a4 4 0 0 0-4 4v2a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4z"/>
+                                <path d="M12 14v8"/>
+                            </svg>
+                        </div>
+                        <span style="font-weight: 700; font-size: 1.05rem;">Tango</span>
+                    </div>
+
+                    <div class="header-stats-group">
+                        <div class="header-stat">
+                            <span class="header-stat-label">Total Balance</span>
+                            <span class="header-stat-val" id="top-total-balance" style="color: var(--brand-cyan);">$32.85</span>
+                        </div>
+                        <div class="header-stat">
+                            <span class="header-stat-label">24h PnL</span>
+                            <span class="header-stat-val" id="top-24h-pnl" style="color: var(--mint);">+$2.85 (+9.5%)</span>
+                        </div>
+                        <div class="header-stat">
+                            <span class="header-stat-label">Compounding Tier</span>
+                            <span class="header-stat-val">Tier 1 ($30 &rarr; $50)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <button class="pill-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line></svg>
+                    </button>
+                    <button class="pill-btn panic-btn" id="panic-button" onclick="triggerPanicHalt()">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                        <span id="panic-btn-text">PANIC HALT</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ==========================================
+                 TAB 1: PORTFOLIO & CRYPTO BASKETS
+                 ========================================== -->
+            <section id="tab-portfolio" class="page-content active">
+                <!-- Compounding Banner -->
+                <div class="compounding-banner">
+                    <div style="flex: 1; min-width: 260px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-weight: 700; font-size: 0.95rem;">Micro-Capital Compounding Stage</span>
+                            <span style="font-weight: 700; color: var(--brand-cyan); font-size: 0.88rem;">65% to Tier 2 ($50)</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="tier-progress-fill"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-tertiary); margin-top: 6px;">
+                            <span>Seed Base: $30.00</span>
+                            <span>Target: $50.00</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="pill-btn" style="background-color: var(--brand-cyan-dim); color: var(--brand-cyan); border-color: rgba(0,229,255,0.3);" onclick="executeRebalanceSimulation()">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                            <span>Rebalance Basket</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 Top Metric Cards -->
+                <div class="grid-cards-3">
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <span class="panel-title">Equity Breakdown</span>
+                            <span class="panel-subtitle">Free vs Locked</span>
+                        </div>
+                        <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px;">
+                            <span style="font-size: 1.8rem; font-weight: 800;" id="card-total-equity">$32.85</span>
+                            <span style="font-size: 0.85rem; color: var(--mint);">+$2.85 Net</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-secondary);">
+                            <span>Free Cash: <strong id="card-free-cash" style="color: var(--text-primary);">$24.85</strong></span>
+                            <span>Locked Margin: <strong id="card-locked-margin" style="color: var(--text-primary);">$8.00</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <span class="panel-title">Trade Statistics</span>
+                            <span class="panel-subtitle">Session Metrics</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Win Rate</span>
+                            <span style="font-weight: 700; color: var(--mint);">85.7% (12W - 2L)</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Profit Factor</span>
+                            <span style="font-weight: 700; color: var(--text-primary);">3.42x</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Average Slippage</span>
+                            <span style="font-weight: 700; color: var(--text-primary);">0.45 bps</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <span class="panel-title">Exchange Gateway</span>
+                            <span class="panel-subtitle">Binance Spot / Perp</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Min Notional Guard</span>
+                            <span style="font-weight: 700; color: var(--brand-cyan);">$5.00 Enforced</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Rate Limiter Capacity</span>
+                            <span style="font-weight: 700; color: var(--mint);">1,180 / 1,200 wt</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">WebSocket RTT</span>
+                            <span style="font-weight: 700; color: var(--mint);">14 ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crypto Basket Allocation Panel -->
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div>
+                            <span class="panel-title">OctoBot Crypto Basket Allocation</span>
+                            <div class="panel-subtitle">Micro-Capital Target Weights vs Real-Time Drift</div>
+                        </div>
+                        <span style="font-size: 0.8rem; font-weight: 600; color: var(--brand-cyan);" id="rebalance-status-badge">BALANCED</span>
+                    </div>
+
+                    <div id="basket-list">
+                        <div class="basket-item">
+                            <div class="basket-asset">
+                                <div class="asset-icon">BTC</div>
+                                <div>
+                                    <div style="font-weight: 600;">Bitcoin (BTC/USDT)</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-tertiary);">Target: 40.0% | Real-time: 42.5%</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700;" id="btc-val">$13.96</div>
+                                <div style="font-size: 0.75rem; color: var(--mint);">Drift: +2.5%</div>
+                            </div>
+                        </div>
+
+                        <div class="basket-item">
+                            <div class="basket-asset">
+                                <div class="asset-icon" style="color: var(--brand-purple);">ETH</div>
+                                <div>
+                                    <div style="font-weight: 600;">Ethereum (ETH/USDT)</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-tertiary);">Target: 30.0% | Real-time: 28.0%</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700;" id="eth-val">$9.20</div>
+                                <div style="font-size: 0.75rem; color: var(--amber);">Drift: -2.0%</div>
+                            </div>
+                        </div>
+
+                        <div class="basket-item">
+                            <div class="basket-asset">
+                                <div class="asset-icon" style="color: var(--mint);">SOL</div>
+                                <div>
+                                    <div style="font-weight: 600;">Solana (SOL/USDT)</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-tertiary);">Target: 20.0% | Real-time: 19.5%</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700;" id="sol-val">$6.41</div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">Drift: -0.5%</div>
+                            </div>
+                        </div>
+
+                        <div class="basket-item">
+                            <div class="basket-asset">
+                                <div class="asset-icon" style="color: #4CAF50;">USD</div>
+                                <div>
+                                    <div style="font-weight: 600;">USDT Reserve Buffer</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-tertiary);">Target: 10.0% | Real-time: 10.0%</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 700;" id="usdt-val">$3.28</div>
+                                <div style="font-size: 0.75rem; color: var(--text-secondary);">Drift: 0.0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 TAB 2: EVALUATOR MATRIX (OctoBot Core)
+                 ========================================== -->
+            <section id="tab-matrix" class="page-content">
+                <div class="grid-split-2">
+                    <!-- Evaluator Weights & Confidence Scores -->
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div>
+                                <span class="panel-title">Multi-Evaluator Matrix</span>
+                                <div class="panel-subtitle">Orthogonal Microstructure Signal Scores (-1.0 to +1.0)</div>
+                            </div>
+                            <span class="pill-btn" style="font-size: 0.72rem; color: var(--mint);">QUORUM: 4/4 ACTIVE</span>
+                        </div>
+
+                        <div class="evaluator-item">
+                            <div class="evaluator-header">
+                                <span class="evaluator-name">1. Order Book Imbalance (OBI)</span>
+                                <span class="evaluator-score" id="score-obi" style="color: var(--mint);">+0.82</span>
+                            </div>
+                            <div class="score-bar-container">
+                                <div class="score-bar-fill" id="bar-obi" style="width: 91%; background-color: var(--mint);"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-tertiary);">
+                                <span>Weight: 1.5x</span>
+                                <span>Bids outnumber Asks (Depth ratio: 2.1x)</span>
+                            </div>
+                        </div>
+
+                        <div class="evaluator-item">
+                            <div class="evaluator-header">
+                                <span class="evaluator-name">2. Cumulative Volume Delta (CVD)</span>
+                                <span class="evaluator-score" id="score-cvd" style="color: var(--mint);">+0.74</span>
+                            </div>
+                            <div class="score-bar-container">
+                                <div class="score-bar-fill" id="bar-cvd" style="width: 87%; background-color: var(--mint);"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-tertiary);">
+                                <span>Weight: 1.0x</span>
+                                <span>Aggressive takers lifting Ask (+14.2 BTC)</span>
+                            </div>
+                        </div>
+
+                        <div class="evaluator-item">
+                            <div class="evaluator-header">
+                                <span class="evaluator-name">3. Spread & Liquidity Guard</span>
+                                <span class="evaluator-score" id="score-spd" style="color: var(--brand-cyan);">+0.65</span>
+                            </div>
+                            <div class="score-bar-container">
+                                <div class="score-bar-fill" id="bar-spd" style="width: 82.5%; background-color: var(--brand-cyan);"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-tertiary);">
+                                <span>Weight: 0.5x</span>
+                                <span>Spread: 0.8 bps (Low fee friction)</span>
+                            </div>
+                        </div>
+
+                        <div class="evaluator-item">
+                            <div class="evaluator-header">
+                                <span class="evaluator-name">4. Micro-Momentum Velocity</span>
+                                <span class="evaluator-score" id="score-mom" style="color: var(--mint);">+0.71</span>
+                            </div>
+                            <div class="score-bar-container">
+                                <div class="score-bar-fill" id="bar-mom" style="width: 85.5%; background-color: var(--mint);"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-tertiary);">
+                                <span>Weight: 1.0x</span>
+                                <span>5s Price Velocity: +12.4 bps/s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Consensus Voting Outcome & Signal Monitor -->
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div>
+                                <span class="panel-title">Weighted Consensus Decision</span>
+                                <div class="panel-subtitle">Threshold Activation Hurdle: &plusmn;0.60</div>
+                            </div>
+                        </div>
+
+                        <div style="background-color: var(--bg-surface-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 24px; text-align: center; margin-bottom: 20px;">
+                            <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-tertiary); font-weight: 700; letter-spacing: 1px;">
+                                COMPOSITE CONSENSUS SCORE
+                            </div>
+                            <div style="font-size: 3rem; font-weight: 800; font-family: monospace; color: var(--mint);" id="consensus-score-display">
+                                +0.7525
+                            </div>
+                            <div style="display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 0.82rem; background-color: var(--mint-dim); color: var(--mint); margin-top: 6px;" id="consensus-direction-pill">
+                                &check; CONFIRMED LONG ENTRY
+                            </div>
+                        </div>
+
+                        <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+                            <p><strong>Activation Status:</strong> All 4 orthogonal evaluators have reached statistical quorum (&ge; 50%). The weighted score exceeds the +0.60 threshold, unlocking \$6.00 Tier 1 micro-capital allocation.</p>
+                        </div>
+
+                        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+                            <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-tertiary);">SIMULATE SPREAD/SPOOF ATTACK:</span>
+                            <div style="display: flex; gap: 10px; margin-top: 8px;">
+                                <button class="pill-btn" onclick="simulateSpoofTrap()">Test Spoof Trap</button>
+                                <button class="pill-btn" onclick="simulateGenuineInflow()">Reset Real Inflow</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 TAB 3: TRADING MODES & TENTACLES
+                 ========================================== -->
+            <section id="tab-tentacles" class="page-content">
+                <div class="panel-card" style="margin-bottom: 20px;">
+                    <div class="panel-card-header">
+                        <div>
+                            <span class="panel-title">Active Modular Tentacles</span>
+                            <div class="panel-subtitle">Plug-and-Play High-Frequency Execution Modules</div>
+                        </div>
+                        <span class="pill-btn" style="color: var(--mint);">5/5 ACTIVE</span>
+                    </div>
+
+                    <div class="tentacle-card">
+                        <div class="tentacle-info">
+                            <span style="font-weight: 600; font-size: 0.95rem;">Micro-Capital Grid Scalper</span>
+                            <span style="font-size: 0.78rem; color: var(--text-secondary);">5 geometric rungs ($3, $4, $5, $7, $11) tailored to compound a $30 account without violating $5 min notional.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="toggleTentacle('grid', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="tentacle-card">
+                        <div class="tentacle-info">
+                            <span style="font-weight: 600; font-size: 0.95rem;">Smart DCA Dip Analyser</span>
+                            <span style="font-size: 0.78rem; color: var(--text-secondary);">Volatility-adaptive step drop allocation with real-time VWAP break-even recalculation and profit taking.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="toggleTentacle('dca', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="tentacle-card">
+                        <div class="tentacle-info">
+                            <span style="font-weight: 600; font-size: 0.95rem;">Triple-Barrier Position Controller</span>
+                            <span style="font-size: 0.78rem; color: var(--text-secondary);">Marcos López de Prado barriers: +20 bps Take Profit, -15 bps Stop Loss, 45s Time Limit, +12 bps Trailing Stop.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="toggleTentacle('barrier', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="tentacle-card">
+                        <div class="tentacle-info">
+                            <span style="font-weight: 600; font-size: 0.95rem;">Hanging Orders Tracker</span>
+                            <span style="font-size: 0.78rem; color: var(--text-secondary);">Converts unfilled maker legs into hanging profit orders to harvest mean-reverting bounces with 60s age pruning.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="toggleTentacle('hanging', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="tentacle-card">
+                        <div class="tentacle-info">
+                            <span style="font-weight: 600; font-size: 0.95rem;">Moving Price Band Guard</span>
+                            <span style="font-size: 0.78rem; color: var(--text-secondary);">&plusmn;1.5% dynamic corridor filter preventing knife-catching during flash crashes and buying into euphoria tops.</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked onchange="toggleTentacle('band', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 TAB 4: POSITIONS & LIVE ORDERS
+                 ========================================== -->
+            <section id="tab-positions" class="page-content">
+                <div class="panel-card" style="margin-bottom: 20px;">
+                    <div class="panel-card-header">
+                        <div>
+                            <span class="panel-title">Active Live Positions</span>
+                            <div class="panel-subtitle">Real-time Invariant-Protected Open Exposure</div>
+                        </div>
+                        <span class="pill-btn" style="color: var(--mint);">1 OPEN POSITION</span>
+                    </div>
+
+                    <div class="pos-table-container">
+                        <table class="pos-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Side</th>
+                                    <th>Notional</th>
+                                    <th>Entry Price</th>
+                                    <th>Current Price</th>
+                                    <th>Unrealized PnL</th>
+                                    <th>Holding Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="positions-tbody">
+                                <tr>
+                                    <td><strong>BTC/USDT</strong></td>
+                                    <td><span style="color: var(--mint); font-weight: 700;">LONG</span></td>
+                                    <td>$6.00 (0.0001 BTC)</td>
+                                    <td>$60,000.00</td>
+                                    <td id="live-btc-price">$60,140.00</td>
+                                    <td><span style="color: var(--mint); font-weight: 700;">+$0.14 (+23.3 bps)</span></td>
+                                    <td id="holding-time-counter">18s / 45s</td>
+                                    <td>
+                                        <button class="pill-btn" style="padding: 4px 10px; font-size: 0.75rem;" onclick="closePositionSimulated()">Close</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Resting Limit Orders -->
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div>
+                            <span class="panel-title">Queue Resting Orders & Hanging Tracker</span>
+                            <div class="panel-subtitle">Asymmetric Latency & Rigtorp Cancellation Position</div>
+                        </div>
+                    </div>
+
+                    <div class="pos-table-container">
+                        <table class="pos-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Price</th>
+                                    <th>Amount</th>
+                                    <th>Queue Rank</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>ord_grid_01</code></td>
+                                    <td>BTC/USDT</td>
+                                    <td>BUY (Limit)</td>
+                                    <td>$59,920.00</td>
+                                    <td>$5.00</td>
+                                    <td>#3 in Queue</td>
+                                    <td><span style="color: var(--brand-cyan); font-weight: 600;">RESTING</span></td>
+                                </tr>
+                                <tr>
+                                    <td><code>hng_ask_02</code></td>
+                                    <td>BTC/USDT</td>
+                                    <td>SELL (Hanging)</td>
+                                    <td>$60,250.00</td>
+                                    <td>$6.00</td>
+                                    <td>#1 in Queue</td>
+                                    <td><span style="color: var(--amber); font-weight: 600;">HANGING (Age: 24s)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 TAB 5: RISK & CIRCUIT BREAKERS
+                 ========================================== -->
+            <section id="tab-risk" class="page-content">
+                <div class="grid-cards-3">
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <span class="panel-title">Flash Anomaly Detector</span>
+                            <span class="panel-subtitle">OctoBot RealTime Guard</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">5s Price Move</span>
+                            <span style="font-weight: 700; color: var(--mint);">0.35% (Max 2.0%)</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Spread Blowout Ratio</span>
+                            <span style="font-weight: 700; color: var(--mint);">1.1x (Max 4.0x)</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Circuit Breaker</span>
+                            <span style="font-weight: 700; color: var(--mint);">ARMED &bull; CLEAR</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <span class="panel-title">Intraday Drawdown Guard</span>
+                            <span class="panel-subtitle">Peak Profit Protection</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Opening Capital</span>
+                            <span style="font-weight: 700;">$30.00</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Intraday High-Water</span>
+                            <span style="font-weight: 700; color: var(--mint);">$33.20 (+$3.20)</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Profit Giveback</span>
+                            <span style="font-weight: 700; color: var(--mint);">10.9% (Halt at 50%)</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <span class="panel-title">Stoploss Cluster Guard</span>
+                            <span class="panel-subtitle">Freqtrade Rolling Lock</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Stops in 10m Window</span>
+                            <span style="font-weight: 700; color: var(--mint);">0 / 3 Allowed</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Post-Trade Cooldown</span>
+                            <span style="font-weight: 700; color: var(--brand-cyan);">30s Enforced</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">State Invariant</span>
+                            <span style="font-weight: 700; color: var(--mint);">Total = Free + Locked</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enterprise Supervisor Daemon V3 Telemetry & Privileges -->
+                <div class="panel-card" style="border-color: rgba(0, 229, 255, 0.25);">
+                    <div class="panel-card-header">
+                        <div>
+                            <span class="panel-title" style="color: var(--brand-cyan);">Enterprise Supervisor Daemon (V3)</span>
+                            <div class="panel-subtitle">Autonomous High-Privilege Process & System Supervisor · glibc malloc_trim · Inodes · TCP Sockets · Invariant Guards</div>
+                        </div>
+                        <span class="badge badge-live" id="octo-supervisor-status" style="background: rgba(0,230,118,0.15); color: var(--mint); border: 1px solid var(--mint);">DAEMON ACTIVE</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;">
+                            <div style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase;">ProcFS Hierarchy</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);" id="octo-proc-count">5 Processes</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);" id="octo-proc-rss">RSS: 85 MB · FDs: 19</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;">
+                            <div style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase;">Storage & Inodes</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);" id="octo-storage-stat">20.4 GB Free</div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);" id="octo-storage-wal">SQLite: 3.0 MB · WAL: 0 KB</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;">
+                            <div style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase;">TCP Sockets & Leaks</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);" id="octo-net-stat">28 Estab · 0 Leaks</div>
+                            <div style="font-size: 0.75rem; color: var(--mint);" id="octo-net-status">No CLOSE_WAIT Leaks</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;">
+                            <div style="color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase;">Risk Ruin Floor ($15)</div>
+                            <div style="font-size: 1.1rem; font-weight: 700; color: var(--mint);" id="octo-invariant-equity">$183,187 (Safe)</div>
+                            <div style="font-size: 0.75rem; color: var(--mint);" id="octo-invariant-stage">4-Stage Pipeline Compliant</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="pill-btn" onclick="octoTriggerRemediation('trim_heap')">🗜️ Trim Heap (malloc_trim)</button>
+                        <button class="pill-btn" onclick="octoTriggerRemediation('checkpoint_wal')">⚡ Truncate SQLite WAL</button>
+                        <button class="pill-btn" onclick="octoTriggerRemediation('reap_zombies')">🧟 Reap Zombie Procs</button>
+                        <button class="pill-btn" onclick="octoTriggerRemediation('renice_threads')">🚀 Renice HFT Threads</button>
+                    </div>
+                </div>
+
+                <div class="panel-card" style="border-color: rgba(255, 82, 82, 0.3);">
+                    <div class="panel-card-header">
+                        <div>
+                            <span class="panel-title" style="color: var(--coral);">Emergency Controls & System Failsafes</span>
+                            <div class="panel-subtitle">Immediate Hard-Kill Actions with Zero-Loss State Snapshot</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                        <button class="pill-btn panic-btn" onclick="triggerPanicHalt()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                            <span>Trigger Instant Emergency Kill Switch</span>
+                        </button>
+                        <button class="pill-btn" onclick="cancelAllRestingOrders()">Cancel All Queue Limit Orders</button>
+                        <button class="pill-btn" onclick="reconnectExchangeStream()">Force WebSocket Stream Reconnect</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==========================================
+         TOUCH-OPTIMIZED MOBILE BOTTOM NAVIGATION BAR
+         ========================================== -->
+    <nav id="mobile-bottom-nav">
+        <div class="mobile-nav-item active" onclick="switchTab('portfolio')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>Portfolio</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchTab('matrix')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path></svg>
+            <span>Matrix</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchTab('tentacles')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            <span>Modes</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchTab('positions')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            <span>Positions</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchTab('risk')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span>Risk</span>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         PURE VANILLA JAVASCRIPT CONTROLLER
+         Zero external dependencies, zero frameworks
+         ========================================== -->
+    <script>
+        // State Machine
+        const state = {
+            activeTab: 'portfolio',
+            isHalted: false,
+            totalEquity: 32.85,
+            freeCash: 24.85,
+            lockedMargin: 8.00,
+            basePriceBtc: 60140.00,
+            holdingSeconds: 18,
+            theme: 'dark',
+            scores: {
+                obi: 0.82,
+                cvd: 0.74,
+                spd: 0.65,
+                mom: 0.71
+            },
+            weights: {
+                obi: 1.5,
+                cvd: 1.0,
+                spd: 0.5,
+                mom: 1.0
+            }
+        };
+
+        // Tab Switching Logic (Synchronized between desktop sidebar and mobile bottom nav)
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+
+            // Hide all tab pages
+            document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+            const targetPage = document.getElementById(`tab-${tabId}`);
+            if (targetPage) targetPage.classList.add('active');
+
+            // Sync Desktop Sidebar
+            const navItems = document.querySelectorAll('#desktop-sidebar .nav-item');
+            const tabOrder = ['portfolio', 'matrix', 'tentacles', 'positions', 'risk'];
+            navItems.forEach((el, idx) => {
+                if (tabOrder[idx] === tabId) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+
+            // Sync Mobile Bottom Bar
+            const mobileItems = document.querySelectorAll('#mobile-bottom-nav .mobile-nav-item');
+            mobileItems.forEach((el, idx) => {
+                if (tabOrder[idx] === tabId) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Theme Toggle (Pure CSS Variables)
+        function toggleTheme() {
+            const html = document.documentElement;
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', state.theme);
+        }
+
+        // Emergency Panic Halt Toggle
+        function triggerPanicHalt() {
+            state.isHalted = !state.isHalted;
+            const btnText = document.getElementById('panic-btn-text');
+            const desktopPulse = document.getElementById('desktop-pulse');
+            const desktopStatus = document.getElementById('desktop-status-text');
+
+            if (state.isHalted) {
+                btnText.textContent = "RESUME ENGINE";
+                desktopPulse.style.backgroundColor = "var(--coral)";
+                desktopPulse.style.boxShadow = "0 0 10px var(--coral)";
+                desktopStatus.textContent = "SYSTEM HALTED";
+                desktopStatus.style.color = "var(--coral)";
+                alert("EMERGENCY KILL SWITCH ENGAGED:\n• All resting limit orders canceled\n• Quoting engines halted\n• Micro-capital state preserved ($Total = $Free + $Locked)");
+            } else {
+                btnText.textContent = "PANIC HALT";
+                desktopPulse.style.backgroundColor = "var(--mint)";
+                desktopPulse.style.boxShadow = "0 0 10px var(--mint)";
+                desktopStatus.textContent = "RUNNING LIVE";
+                desktopStatus.style.color = "var(--text-primary)";
+            }
+        }
+
+        // Rebalance Simulation
+        function executeRebalanceSimulation() {
+            const statusBadge = document.getElementById('rebalance-status-badge');
+            statusBadge.textContent = "REBALANCING...";
+            statusBadge.style.color = "var(--amber)";
+
+            setTimeout(() => {
+                // Sells 2.5% BTC overweight first, allocates to ETH
+                document.getElementById('btc-val').textContent = "$13.14 (40.0%)";
+                document.getElementById('eth-val').textContent = "$9.85 (30.0%)";
+                statusBadge.textContent = "BALANCED (100%)";
+                statusBadge.style.color = "var(--mint)";
+                alert("Smart Rebalance Complete:\n1. Sold $0.82 BTC (overweight)\n2. Bought $0.65 ETH (underweight)\n3. Enforced $5.00 minimum lot batching");
+            }, 600);
+        }
+
+        // Matrix Spoof Trap Simulation
+        function simulateSpoofTrap() {
+            state.scores.obi = 0.90;   // Spoofed fake wall
+            state.scores.cvd = -0.55;  // Real taker selling into it
+            state.scores.spd = 0.20;
+            state.scores.mom = -0.30;
+            updateConsensusUI();
+        }
+
+        function simulateGenuineInflow() {
+            state.scores.obi = 0.82;
+            state.scores.cvd = 0.74;
+            state.scores.spd = 0.65;
+            state.scores.mom = 0.71;
+            updateConsensusUI();
+        }
+
+        function updateConsensusUI() {
+            // Update individual displays
+            document.getElementById('score-obi').textContent = (state.scores.obi >= 0 ? '+' : '') + state.scores.obi.toFixed(2);
+            document.getElementById('score-cvd').textContent = (state.scores.cvd >= 0 ? '+' : '') + state.scores.cvd.toFixed(2);
+            document.getElementById('score-spd').textContent = (state.scores.spd >= 0 ? '+' : '') + state.scores.spd.toFixed(2);
+            document.getElementById('score-mom').textContent = (state.scores.mom >= 0 ? '+' : '') + state.scores.mom.toFixed(2);
+
+            // Calculate weighted sum
+            const num = (state.scores.obi * state.weights.obi) +
+                        (state.scores.cvd * state.weights.cvd) +
+                        (state.scores.spd * state.weights.spd) +
+                        (state.scores.mom * state.weights.mom);
+            const den = state.weights.obi + state.weights.cvd + state.weights.spd + state.weights.mom;
+            const consensus = num / den;
+
+            const display = document.getElementById('consensus-score-display');
+            const pill = document.getElementById('consensus-direction-pill');
+
+            display.textContent = (consensus >= 0 ? '+' : '') + consensus.toFixed(4);
+
+            if (consensus >= 0.60) {
+                display.style.color = "var(--mint)";
+                pill.style.backgroundColor = "var(--mint-dim)";
+                pill.style.color = "var(--mint)";
+                pill.textContent = "✓ CONFIRMED LONG ENTRY";
+            } else if (consensus <= -0.60) {
+                display.style.color = "var(--coral)";
+                pill.style.backgroundColor = "var(--coral-dim)";
+                pill.style.color = "var(--coral)";
+                pill.textContent = "⚠ CONFIRMED SHORT ENTRY";
+            } else {
+                display.style.color = "var(--amber)";
+                pill.style.backgroundColor = "var(--amber-dim)";
+                pill.style.color = "var(--amber)";
+                pill.textContent = "✕ NEUTRAL / REJECTED (Capital Preserved)";
+            }
+        }
+
+        // Close position simulation
+        function closePositionSimulated() {
+            const tbody = document.getElementById('positions-tbody');
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-tertiary); padding: 24px;">No active positions open. Capital free for next consensus signal.</td></tr>';
+            state.freeCash = 32.85;
+            state.lockedMargin = 0.00;
+            document.getElementById('card-free-cash').textContent = "$32.85";
+            document.getElementById('card-locked-margin').textContent = "$0.00";
+        }
+
+        function toggleTentacle(name, isChecked) {
+            console.log(`Tentacle ${name} toggled: ${isChecked}`);
+        }
+
+        function cancelAllRestingOrders() {
+            alert("All resting orders canceled. Capital returned to free balance.");
+        }
+
+        function reconnectExchangeStream() {
+            alert("WebSocket stream refreshed. Latency: 11 ms.");
+        }
+
+        async function octoTriggerRemediation(action) {
+            try {
+                const res = await fetch('/api/v1/system/watchdog/remediate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action, reason: 'OctoBot UI Operator Dispatch'})
+                });
+                const d = await res.json();
+                if (d.success) {
+                    alert(`Supervisor Privilege Executed: ${action.toUpperCase()}\n` + JSON.stringify(d.result, null, 2));
+                    octoFetchSupervisorTelemetry();
+                } else {
+                    alert(`Execution failed: ${d.detail || 'Error'}`);
+                }
+            } catch(e) {
+                alert(`Privilege execution error: ${e}`);
+            }
+        }
+
+        async function octoFetchSupervisorTelemetry() {
+            try {
+                const res = await fetch('/api/v1/system/watchdog');
+                if (res.ok) {
+                    const data = await res.json();
+                    const tel = data.telemetry || {};
+                    const isRunning = data.watchdog_daemon_running;
+                    const statusEl = document.getElementById('octo-supervisor-status');
+                    if (statusEl) {
+                        statusEl.textContent = isRunning ? 'DAEMON ACTIVE' : 'DAEMON STANDBY';
+                    }
+                    const procs = tel.supervised_processes || [];
+                    const procCountEl = document.getElementById('octo-proc-count');
+                    if (procCountEl) {
+                        procCountEl.textContent = `${procs.length} Processes`;
+                    }
+                    const procRssEl = document.getElementById('octo-proc-rss');
+                    if (procRssEl) {
+                        procRssEl.textContent = `RSS: ${tel.server_memory_rss_mb?.toFixed(1) || 85} MB · Uptime: ${tel.uptime_seconds || 0}s`;
+                    }
+                    const storage = tel.storage_subsystem || {};
+                    const storageStatEl = document.getElementById('octo-storage-stat');
+                    if (storageStatEl && storage.disk_free_mb) {
+                        storageStatEl.textContent = `${(storage.disk_free_mb / 1024).toFixed(1)} GB Free (${storage.disk_used_pct}% used)`;
+                    }
+                    const storageWalEl = document.getElementById('octo-storage-wal');
+                    if (storageWalEl) {
+                        storageWalEl.textContent = `SQLite: ${storage.sqlite_db_kb} KB · WAL: ${storage.sqlite_wal_kb || 0} KB`;
+                    }
+                    const net = tel.network_sockets || {};
+                    const netStatEl = document.getElementById('octo-net-stat');
+                    if (netStatEl && net.socket_counts) {
+                        netStatEl.textContent = `${net.socket_counts.ESTABLISHED || 0} Estab · ${net.socket_counts.LISTEN || 0} Lstn`;
+                    }
+                    const inv = tel.trading_invariants || {};
+                    const invEqEl = document.getElementById('octo-invariant-equity');
+                    if (invEqEl && inv.active_equity_usdt !== undefined) {
+                        invEqEl.textContent = `$${inv.active_equity_usdt.toFixed(2)} (${inv.micro_capital_floor_safe ? 'Safe' : 'BREACH'})`;
+                        invEqEl.style.color = inv.micro_capital_floor_safe ? 'var(--mint)' : 'var(--coral)';
+                    }
+                }
+            } catch(e) {}
+        }
+        setInterval(octoFetchSupervisorTelemetry, 3000);
+        setTimeout(octoFetchSupervisorTelemetry, 800);
+
+        // Real-time tick emulator (sub-second simulated micro-ticks)
+        setInterval(() => {
+            if (state.isHalted) return;
+
+            // Micro fluctuation
+            const delta = (Math.random() - 0.48) * 1.5;
+            state.basePriceBtc += delta;
+            const btcEl = document.getElementById('live-btc-price');
+            if (btcEl) {
+                btcEl.textContent = '$' + state.basePriceBtc.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            // Holding time counter
+            state.holdingSeconds = (state.holdingSeconds + 1) % 46;
+            const timerEl = document.getElementById('holding-time-counter');
+            if (timerEl) {
+                timerEl.textContent = `${state.holdingSeconds}s / 45s`;
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

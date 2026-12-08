@@ -1,0 +1,17 @@
+---
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  concurrency-*,
+  cert-*,
+  -cert-err58-cpp,
+  performance-*,
+  misc-definitions-in-headers,
+  misc-misplaced-const,
+  misc-static-assert
+
+WarningsAsErrors: 'bugprone-*,concurrency-*,cert-*'
+HeaderFilterRegex: 'tango/cpp/.*'
+FormatStyle: none
+...
