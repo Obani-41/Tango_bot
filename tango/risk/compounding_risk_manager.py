@@ -28,6 +28,8 @@ from decimal import Decimal, ROUND_HALF_EVEN, InvalidOperation
 from enum import Enum
 from typing import Dict, List, Optional, Any, Union
 
+from tango.risk.cross_exchange_allocator import get_cross_exchange_allocator
+
 
 class AccountingInvariantViolationError(RuntimeError):
     """Raised when an accounting invariant (total == locked + free) is violated or negative balance occurs."""
@@ -301,6 +303,7 @@ class CompoundingLadderRiskManager:
         self.consecutive_losses: int = 0
         self.halted: bool = False
         self.halt_reason: str = ""
+        self.cross_allocator = get_cross_exchange_allocator()
 
     def _normalize_symbol(self, s: str) -> str:
         return s.replace("/", "").replace("_", "").upper()
@@ -519,7 +522,7 @@ class CompoundingLadderRiskManager:
         """
         eq = self.equity
         if eq < 250.0:
-            return {
+            status = {
                 "active_hub": "Binance Futures (100%)",
                 "binance_allocation_pct": 100.0,
                 "deriv_allocation_pct": 0.0,
@@ -530,7 +533,7 @@ class CompoundingLadderRiskManager:
                 "unlocked_exchanges": ["binance"],
             }
         elif eq < 450.0:
-            return {
+            status = {
                 "active_hub": "Binance (60%) + Deriv Synthetics (40%)",
                 "binance_allocation_pct": 60.0,
                 "deriv_allocation_pct": 40.0,
@@ -541,7 +544,7 @@ class CompoundingLadderRiskManager:
                 "unlocked_exchanges": ["binance", "deriv"],
             }
         elif eq < 1200.0:
-            return {
+            status = {
                 "active_hub": "Binance (45%) + Deriv (25%) + Oanda Forex/Metals (30%)",
                 "binance_allocation_pct": 45.0,
                 "deriv_allocation_pct": 25.0,
@@ -552,7 +555,7 @@ class CompoundingLadderRiskManager:
                 "unlocked_exchanges": ["binance", "deriv", "oanda"],
             }
         else:
-            return {
+            status = {
                 "active_hub": "Global Multi-Exchange Arbitrage Hub (Binance, Deriv, Oanda, Databento, Alpaca)",
                 "binance_allocation_pct": 35.0,
                 "deriv_allocation_pct": 20.0,
@@ -562,6 +565,27 @@ class CompoundingLadderRiskManager:
                 "capital_to_next_sweep": 0.0,
                 "unlocked_exchanges": ["binance", "deriv", "oanda", "databento", "alpaca"],
             }
+        status["cross_exchange_reinvestment"] = self.cross_allocator.get_allocation_telemetry()
+        return status
+
+    def harvest_and_reinvest_profits(
+        self,
+        current_balances: Dict[Any, Decimal],
+        current_prices: Optional[Dict[str, Decimal]] = None,
+    ) -> Optional[Any]:
+        """
+        Sweeps realized scalping profits above working capital floors into the
+        highest-scoring global investment market (e.g., China Market), strictly
+        preserving core scalping capital and zero-ruin compounding rules.
+        """
+        swept = self.cross_allocator.harvest_scalping_profits(current_balances)
+        if swept > Decimal("0.00") or self.cross_allocator.profit_pool.unallocated_cash_usd > Decimal("5.00"):
+            total_eq = Decimal(str(self.equity))
+            return self.cross_allocator.allocate_to_prime_opportunity(
+                total_portfolio_equity=total_eq,
+                current_prices=current_prices,
+            )
+        return None
 
 
 def build_compounding_ladder(stage: ExecutionStage = ExecutionStage.LIVE_PARITY) -> CompoundingLadderRiskManager:
