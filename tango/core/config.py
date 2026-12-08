@@ -187,6 +187,32 @@ class TangoConfig:
         default_factory=lambda: float(os.environ.get("TANGO_MAX_DISPERSION_BPS", "35.0"))
     )
 
+    # Global Macro News & Sentiment Ingestion Config
+    alpha_vantage_api_key: str = field(
+        default_factory=lambda: os.environ.get("ALPHA_VANTAGE_API_KEY", "")
+    )
+    stockdata_api_token: str = field(
+        default_factory=lambda: os.environ.get("STOCKDATA_API_TOKEN", "")
+    )
+    newsdata_api_key: str = field(
+        default_factory=lambda: os.environ.get("NEWSDATA_API_KEY", "")
+    )
+    finage_api_key: str = field(
+        default_factory=lambda: os.environ.get("FINAGE_API_KEY", "")
+    )
+    cryptopanic_api_token: str = field(
+        default_factory=lambda: os.environ.get("CRYPTOPANIC_API_TOKEN", "")
+    )
+    red_folder_halt_window_min: float = field(
+        default_factory=lambda: float(os.environ.get("RED_FOLDER_HALT_WINDOW_MIN", "2.0"))
+    )
+    red_folder_widen_window_min: float = field(
+        default_factory=lambda: float(os.environ.get("RED_FOLDER_WIDEN_WINDOW_MIN", "15.0"))
+    )
+    sentiment_shock_threshold: float = field(
+        default_factory=lambda: float(os.environ.get("SENTIMENT_SHOCK_THRESHOLD", "0.50"))
+    )
+
     @property
     def is_live_mode(self) -> bool:
         return self.execution_mode == "live"

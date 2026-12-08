@@ -146,6 +146,19 @@ class DecisionUnificationEngine:
                 sentiment_dampener = 0.60
                 logger.info(f"[DECISION UNIFIER] Conflicting news sentiment for {symbol}: Finnhub={finnhub}, GDELT={gdelt_norm}. Dampener=0.60 applied.")
 
+            # Check Central Bank Emergency Alert
+            if getattr(macro, "has_central_bank_alert", False):
+                sentiment_status = "CENTRAL_BANK_RISK_OFF"
+                sentiment_dampener = min(sentiment_dampener, 0.40)
+                logger.warning(f"[DECISION UNIFIER] Central Bank Alert active! Confidence dampened to {sentiment_dampener} for {symbol}.")
+
+            # Check Crypto Panic Index
+            is_crypto = any(c in symbol.upper() for c in ["BTC", "ETH", "SOL", "USDT"])
+            if is_crypto and getattr(macro, "crypto_panic_index", 0.0) > 0.65:
+                sentiment_status = "CRYPTO_PANIC"
+                sentiment_dampener = min(sentiment_dampener, 0.50)
+                logger.warning(f"[DECISION UNIFIER] Crypto Panic Index high ({macro.crypto_panic_index})! Confidence dampened for {symbol}.")
+
         # ------------------------------------------------------------------
         # Step 3: Strategy Directional Consensus & Conflict Arbitration
         # ------------------------------------------------------------------

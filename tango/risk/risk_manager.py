@@ -263,7 +263,7 @@ class RiskManager:
                 self.repo.record_risk_event(RiskDecisionType.REJECTED.value, strat_id, symbol, reason)
                 return RiskDecision(RiskDecisionType.REJECTED, Decimal("0"), qty, reason)
 
-        # Rule 1d: ForexFactory Red-Folder Zero-API Guard (12-Hour Cached)
+        # Rule 1d: ForexFactory Red-Folder & Macro Regime Risk Gate (Zero-API Cached)
         # Automatically halts new entries or resizes orders without calling external APIs during live trading
         if self._news_router is not None and not is_closing:
             rf_status = self._news_router.get_red_folder_action(symbol)
@@ -271,7 +271,18 @@ class RiskManager:
                 reason = f"REJECTED: ForexFactory Red-Folder '{rf_status.event_name}' in progress. Scalping entries halted."
                 self.repo.record_risk_event(RiskDecisionType.REJECTED.value, strat_id, symbol, reason)
                 return RiskDecision(RiskDecisionType.REJECTED, Decimal("0"), qty, reason)
-            elif rf_status.spread_multiplier > 1.0:
+            
+            # Check broader macro risk gate (Central Bank emergency, Geopolitical shock)
+            if hasattr(self._news_router, "get_regime_risk_gate"):
+                regime_gate = self._news_router.get_regime_risk_gate(symbol)
+                if not regime_gate.is_permitted:
+                    reason = f"REJECTED: Macro Risk Gate ({regime_gate.regime}) - {regime_gate.reason}"
+                    self.repo.record_risk_event(RiskDecisionType.REJECTED.value, strat_id, symbol, reason)
+                    return RiskDecision(RiskDecisionType.REJECTED, Decimal("0"), qty, reason)
+                elif regime_gate.max_position_multiplier < 1.0 and rf_status.spread_multiplier <= 1.0:
+                    qty = (qty * Decimal(str(regime_gate.max_position_multiplier))).quantize(Decimal("0.0001"))
+
+            if rf_status.spread_multiplier > 1.0:
                 # During pre-release spread widening window, reduce scalper sizing by 50%
                 qty = (qty * Decimal("0.5")).quantize(Decimal("0.0001"))
 
