@@ -149,6 +149,44 @@ class TangoConfig:
         enabled=_bool_env("YAHOO_FINANCE_ENABLED", True),
     ))
 
+    finnhub: ExchangeCredentials = field(default_factory=lambda: ExchangeCredentials(
+        exchange_name="finnhub",
+        api_key=os.environ.get("FINNHUB_API_KEY", "demo_finnhub_token"),
+        api_secret="",
+        testnet=_bool_env("FINNHUB_TESTNET", True),
+        enabled=_bool_env("FINNHUB_ENABLED", True),
+    ))
+
+    china_market: ExchangeCredentials = field(default_factory=lambda: ExchangeCredentials(
+        exchange_name="china_market",
+        api_key=os.environ.get("TUSHARE_TOKEN", "demo_tushare_token"),
+        api_secret="",
+        testnet=_bool_env("CHINA_MARKET_TESTNET", True),
+        enabled=_bool_env("CHINA_MARKET_ENABLED", True),
+    ))
+
+    european_market: ExchangeCredentials = field(default_factory=lambda: ExchangeCredentials(
+        exchange_name="european_market",
+        api_key=os.environ.get("LSE_API_KEY", "demo_lse_free_key"),
+        api_secret=os.environ.get("TWELVE_DATA_API_KEY", "demo_twelve_key"),
+        testnet=_bool_env("EUROPEAN_MARKET_TESTNET", True),
+        enabled=_bool_env("EUROPEAN_MARKET_ENABLED", True),
+    ))
+
+    us_derivatives: ExchangeCredentials = field(default_factory=lambda: ExchangeCredentials(
+        exchange_name="us_derivatives",
+        api_key=os.environ.get("ALPACA_API_KEY", "demo_alpaca_key"),
+        api_secret=os.environ.get("ALPACA_API_SECRET", "demo_alpaca_secret"),
+        account_id=os.environ.get("DATABENTO_API_KEY", "demo_databento_key"),
+        testnet=_bool_env("US_DERIVATIVES_TESTNET", True),
+        enabled=_bool_env("US_DERIVATIVES_ENABLED", True),
+    ))
+
+    # Cross-Source Feed Arbitration & Dispersion Safeguard
+    max_dispersion_bps: float = field(
+        default_factory=lambda: float(os.environ.get("TANGO_MAX_DISPERSION_BPS", "35.0"))
+    )
+
     @property
     def is_live_mode(self) -> bool:
         return self.execution_mode == "live"

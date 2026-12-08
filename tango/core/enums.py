@@ -88,6 +88,10 @@ class ExchangeId(str, Enum):
     OKX = "okx"
     KUCOIN = "kucoin"
     YAHOO = "yahoo"
+    FINNHUB = "finnhub"
+    CHINA_MARKET = "china_market"
+    EUROPEAN_MARKET = "european_market"
+    US_DERIVATIVES = "us_derivatives"
     SIMULATED = "simulated"
 
 

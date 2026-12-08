@@ -26,6 +26,11 @@ from tango.exchanges.coinbase_adapter import CoinbaseAdapter
 from tango.exchanges.okx_adapter import OKXAdapter
 from tango.exchanges.kucoin_adapter import KucoinAdapter
 from tango.exchanges.yahoo_finance_adapter import YahooFinanceAdapter
+from tango.exchanges.finnhub_adapter import FinnhubAdapter
+from tango.exchanges.china_market_adapter import ChinaMarketAdapter
+from tango.exchanges.european_market_adapter import EuropeanMarketAdapter
+from tango.exchanges.us_derivatives_adapter import USDerivativesAdapter
+from tango.exchanges.multi_source_arbitrator import get_market_data_arbitrator, ConsensusQuote
 
 logger = logging.getLogger("tango.gateway")
 
@@ -34,6 +39,7 @@ class MultiExchangeGateway:
     def __init__(self, testnet: bool = True):
         self.testnet = testnet
         cfg = get_config()
+        self.arbitrator = get_market_data_arbitrator()
         self.adapters: Dict[ExchangeId, ExchangeAdapter] = {
             ExchangeId.BINANCE: BinanceAdapter(
                 api_key=cfg.binance.api_key,
@@ -82,6 +88,25 @@ class MultiExchangeGateway:
                 api_key=cfg.yahoo.api_key,
                 testnet=cfg.yahoo.testnet,
             ),
+            ExchangeId.FINNHUB: FinnhubAdapter(
+                api_key=cfg.finnhub.api_key,
+                testnet=cfg.finnhub.testnet if testnet else False,
+            ),
+            ExchangeId.CHINA_MARKET: ChinaMarketAdapter(
+                tushare_token=cfg.china_market.api_key,
+                testnet=cfg.china_market.testnet if testnet else False,
+            ),
+            ExchangeId.EUROPEAN_MARKET: EuropeanMarketAdapter(
+                lse_api_key=cfg.european_market.api_key,
+                twelve_data_key=cfg.european_market.api_secret,
+                testnet=cfg.european_market.testnet if testnet else False,
+            ),
+            ExchangeId.US_DERIVATIVES: USDerivativesAdapter(
+                alpaca_key=cfg.us_derivatives.api_key,
+                alpaca_secret=cfg.us_derivatives.api_secret,
+                databento_key=cfg.us_derivatives.account_id or "demo_databento_key",
+                testnet=cfg.us_derivatives.testnet if testnet else False,
+            ),
         }
         self._reconciliation_task: Optional[asyncio.Task] = None
         self._running: bool = False
@@ -124,12 +149,20 @@ class MultiExchangeGateway:
     def resolve_exchange_for_symbol(self, symbol: str) -> ExchangeId:
         """
         Intelligent symbol router & Smart Order Router (SOR) to optimal liquidity venue.
-        Distributes $10k+ volume across Binance, Bybit, Coinbase, OKX, Kucoin, Kraken, Exness, Deriv
-        to eliminate single-exchange concentration risk and broker account freeze triggers.
+        Distributes orders across Binance, Bybit, Coinbase, OKX, Kucoin, Kraken, Exness, Deriv,
+        Yahoo Finance, Finnhub, China Market, European Market, and US Derivatives.
         """
         s = symbol.upper()
         if s.startswith("YF:") or s.startswith("YAHOO:"):
             return ExchangeId.YAHOO
+        elif s.startswith("FNH:") or s.startswith("FINNHUB:"):
+            return ExchangeId.FINNHUB
+        elif s.startswith("CN:") or s.startswith("CHINA:") or s.endswith(".SH") or s.endswith(".SZ") or s.endswith(".SHF") or s.endswith(".CFX"):
+            return ExchangeId.CHINA_MARKET
+        elif s.startswith("EU:") or s.startswith("EUROPE:") or s.startswith("LSE:") or s.startswith("EURONEXT:") or s.startswith("XETRA:"):
+            return ExchangeId.EUROPEAN_MARKET
+        elif s.startswith("US:") or s.startswith("CME:") or s.startswith("OPRA:"):
+            return ExchangeId.US_DERIVATIVES
         elif s.startswith("BYB:") or "BYBIT" in s:
             return ExchangeId.BYBIT
         elif s.startswith("CB:") or "COINBASE" in s:
@@ -146,6 +179,14 @@ class MultiExchangeGateway:
             return ExchangeId.DERIV
         # Default crypto spot & futures (BTC, ETH, SOL) route to Binance
         return ExchangeId.BINANCE
+
+    def get_consensus_price(self, symbol: str) -> ConsensusQuote:
+        """Returns multi-source consensus quote with MAD outlier filtering and dispersion checks."""
+        return self.arbitrator.get_consensus_quote(symbol)
+
+    def get_arbitrated_order_book(self, symbol: str, depth: int = 5) -> OrderBook:
+        """Returns consolidated GBBO order book constructed across all reporting feeds."""
+        return self.arbitrator.build_arbitrated_order_book(symbol, depth=depth)
 
     async def submit_order(self, order: Order) -> Order:
         adapter = self.get_adapter(order.exchange)
