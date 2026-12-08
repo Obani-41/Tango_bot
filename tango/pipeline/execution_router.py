@@ -247,12 +247,13 @@ class ExecutionAdapter(ABC):
         correlation_bucket: str,
         latest_tick: NormalizedTick,
     ) -> Optional[OpenPosition]:
-        pass
+        """Submits an order through the configured stage execution adapter."""
+        ...
 
     @abstractmethod
     async def on_tick_update(self, tick: NormalizedTick) -> List[Dict[str, Any]]:
         """Monitors open positions for SL/TP fills in sim/parity or syncs live fills."""
-        pass
+        ...
 
 
 class SimulatedParityExecutionAdapter(ExecutionAdapter):

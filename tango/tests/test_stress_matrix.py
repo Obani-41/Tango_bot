@@ -197,7 +197,7 @@ def test_gate4_ui_flood_and_stalled_client_isolation():
                 self.client_state = WebSocketState.CONNECTED
 
             async def accept(self):
-                pass
+                self.accepted = True
 
             async def send_text(self, text: str):
                 if self.is_slow:
