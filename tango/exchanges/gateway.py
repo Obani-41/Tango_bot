@@ -31,6 +31,10 @@ from tango.exchanges.china_market_adapter import ChinaMarketAdapter
 from tango.exchanges.european_market_adapter import EuropeanMarketAdapter
 from tango.exchanges.us_derivatives_adapter import USDerivativesAdapter
 from tango.exchanges.multi_source_arbitrator import get_market_data_arbitrator, ConsensusQuote
+from tango.pipeline.alpha_execution_advantage import (
+    get_alpha_execution_advantage_engine,
+    AdvantageOpportunity,
+)
 
 logger = logging.getLogger("tango.gateway")
 
@@ -40,6 +44,7 @@ class MultiExchangeGateway:
         self.testnet = testnet
         cfg = get_config()
         self.arbitrator = get_market_data_arbitrator()
+        self.advantage_engine = get_alpha_execution_advantage_engine()
         self.adapters: Dict[ExchangeId, ExchangeAdapter] = {
             ExchangeId.BINANCE: BinanceAdapter(
                 api_key=cfg.binance.api_key,
@@ -188,13 +193,37 @@ class MultiExchangeGateway:
         """Returns consolidated GBBO order book constructed across all reporting feeds."""
         return self.arbitrator.build_arbitrated_order_book(symbol, depth=depth)
 
+    def evaluate_execution_advantage(self, book: OrderBook) -> List[AdvantageOpportunity]:
+        """Sweeps OrderBook for maker-rebate queue sniping and cross-venue dislocations."""
+        return self.advantage_engine.evaluate_order_book(book)
+
+    def check_toxic_flow(self, book: OrderBook, resting_side: OrderSide) -> Tuple[bool, float, str]:
+        """Detects aggressive adverse sweeps to dodge toxic incoming flow."""
+        return self.advantage_engine.check_adverse_selection(book, resting_side)
+
     async def submit_order(self, order: Order) -> Order:
+        # Pre-Trade Legal & Regulatory Compliance Check (STP & Bona Fide Intent)
+        if order.price and order.price > Decimal("0"):
+            is_compliant, reason = self.advantage_engine.validate_execution(
+                order.exchange, order.symbol, order.side, order.price
+            )
+            if not is_compliant:
+                logger.warning(f"[GATEWAY COMPLIANCE REJECT] {reason}")
+                raise ValueError(reason)
+
         adapter = self.get_adapter(order.exchange)
-        return await adapter.submit_order(order)
+        res = await adapter.submit_order(order)
+
+        if order.price and order.price > Decimal("0"):
+            self.advantage_engine.compliance_guard.register_open_order(
+                order.exchange, order.symbol, order.price, order.client_order_id
+            )
+        return res
 
     async def cancel_order(self, exchange_id: ExchangeId, client_order_id: str, symbol: str) -> bool:
         adapter = self.get_adapter(exchange_id)
-        return await adapter.cancel_order(client_order_id, symbol)
+        res = await adapter.cancel_order(client_order_id, symbol)
+        return res
 
     async def cancel_all_orders(self, exchange_id: Optional[ExchangeId] = None, symbol: Optional[str] = None) -> int:
         """Cancels all open orders across specified exchange or all active venues."""
