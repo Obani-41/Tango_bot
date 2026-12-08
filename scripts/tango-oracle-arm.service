@@ -1,0 +1,52 @@
+[Unit]
+Description=Tango Institutional HFT Quant Engine (Oracle Cloud ARM64 / Ampere A1 Profile)
+After=network.target network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=user
+Group=user
+WorkingDirectory=/home/user
+Environment="PYTHONPATH=/home/user"
+Environment="PYTHONOPTIMIZE=2"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+Environment="PYTHONUNBUFFERED=1"
+Environment="TANGO_VPS_BUDGET=20"
+Environment="TANGO_PROFILE=oracle_arm_4gb"
+Environment="MALLOC_ARENA_MAX=4"
+Environment="TANGO_DB_PATH=/home/user/tango/storage/tango_store.db"
+
+# Dedicated CPU Pinning on Ampere A1 physical cores (0 = telemetry/net, 1-3 = worker/execution)
+CPUAffinity=0 1 2 3
+Nice=-10
+
+# Memory Safeguard: 3.2 GB max on 4 GB RAM instance (+8GB NVMe swap safety buffer)
+MemoryMax=3200M
+MemoryHigh=2800M
+
+# Resource limits
+LimitMEMLOCK=67108864
+LimitNOFILE=65536
+
+# Sandboxing and Filesystem Hardening
+ProtectSystem=strict
+ProtectHome=read-only
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+# Explicit write permissions for volatile storage, WAL journals, and logs
+ReadWritePaths=/home/user/tango/logs /home/user/tango/storage /home/user/tango/audit /home/user/tango/redis
+
+ExecStart=/usr/local/bin/python3 -O /home/user/tango/main.py 8000
+Restart=always
+RestartSec=3s
+KillMode=mixed
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=multi-user.target

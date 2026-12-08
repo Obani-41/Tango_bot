@@ -14,6 +14,8 @@
 
 #if defined(__x86_64__) || defined(_M_X64)
 #include <x86intrin.h>
+#elif defined(__aarch64__)
+#include <arm_neon.h>
 #endif
 
 /**
@@ -84,6 +86,29 @@ public:
             base_monotonic_raw_ns_ = static_cast<uint64_t>(ts1.tv_sec) * 1'000'000'000ULL + static_cast<uint64_t>(ts1.tv_nsec);
             calibrated_ = true;
         }
+#elif defined(__aarch64__)
+        struct timespec ts0, ts1;
+        clock_gettime(CLOCK_MONOTONIC_RAW, &ts0);
+        uint64_t tsc0;
+        asm volatile("mrs %0, cntvct_el0" : "=r"(tsc0));
+
+        usleep(sleep_ms * 1000);
+
+        clock_gettime(CLOCK_MONOTONIC_RAW, &ts1);
+        uint64_t tsc1;
+        asm volatile("mrs %0, cntvct_el0" : "=r"(tsc1));
+
+        uint64_t ns_elapsed = static_cast<uint64_t>(ts1.tv_sec - ts0.tv_sec) * 1'000'000'000ULL +
+                              static_cast<uint64_t>(ts1.tv_nsec - ts0.tv_nsec);
+        uint64_t tsc_elapsed = tsc1 - tsc0;
+
+        if (tsc_elapsed > 0 && ns_elapsed > 0) {
+            ns_per_tsc_ = static_cast<double>(ns_elapsed) / static_cast<double>(tsc_elapsed);
+            tsc_freq_ghz_ = static_cast<double>(tsc_elapsed) / static_cast<double>(ns_elapsed);
+            base_tsc_ = tsc1;
+            base_monotonic_raw_ns_ = static_cast<uint64_t>(ts1.tv_sec) * 1'000'000'000ULL + static_cast<uint64_t>(ts1.tv_nsec);
+            calibrated_ = true;
+        }
 #endif
     }
 
@@ -91,6 +116,10 @@ public:
 #if defined(__x86_64__) || defined(_M_X64)
         unsigned int aux = 0;
         return __rdtscp(&aux);
+#elif defined(__aarch64__)
+        uint64_t val;
+        asm volatile("mrs %0, cntvct_el0" : "=r"(val));
+        return val;
 #else
         struct timespec ts;
         clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -99,7 +128,7 @@ public:
     }
 
     inline uint64_t tsc_to_nanoseconds(uint64_t tsc) const noexcept {
-#if defined(__x86_64__) || defined(_M_X64)
+#if defined(__x86_64__) || defined(_M_X64) || defined(__aarch64__)
         if (calibrated_ && tsc >= base_tsc_) {
             uint64_t delta_tsc = tsc - base_tsc_;
             return base_monotonic_raw_ns_ + static_cast<uint64_t>(delta_tsc * ns_per_tsc_);

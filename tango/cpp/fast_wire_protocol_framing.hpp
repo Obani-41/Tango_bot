@@ -32,7 +32,12 @@
 #include <fstream>
 #include <array>
 #include <chrono>
+
+#if defined(__x86_64__) || defined(_M_X64)
 #include <immintrin.h>
+#elif defined(__ARM_NEON) || defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
@@ -120,6 +125,14 @@ public:
             chunk = _mm256_xor_si256(chunk, vmask);
             _mm256_storeu_si256(reinterpret_cast<__m256i*>(data + offset), chunk);
             offset += 32;
+        }
+#elif defined(__ARM_NEON) || defined(__aarch64__)
+        uint32x4_t vmask = vdupq_n_u32(mask_key);
+        while (offset + 16 <= len) {
+            uint32x4_t chunk = vld1q_u32(reinterpret_cast<const uint32_t*>(data + offset));
+            chunk = veorq_u32(chunk, vmask);
+            vst1q_u32(reinterpret_cast<uint32_t*>(data + offset), chunk);
+            offset += 16;
         }
 #endif
 

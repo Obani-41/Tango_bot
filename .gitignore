@@ -7,3 +7,6 @@ __pycache__/
 *.log
 *.jsonl
 watchdog_state.json
+cachegrind.out*
+*.db-shm
+*.db-wal

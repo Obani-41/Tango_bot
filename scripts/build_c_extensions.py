@@ -36,7 +36,7 @@ def build_via_setuptools():
 
 
 def build_native_linux_macos():
-    """Direct fast compilation using GCC or Clang."""
+    """Direct fast compilation using GCC or Clang with ARM64 / x86_64 auto-tuning."""
     print("==========================================================")
     print("Compiling Tango C++20 HFT Native Acceleration Engine...")
     print("==========================================================")
@@ -48,12 +48,26 @@ def build_native_linux_macos():
     cxx = os.environ.get("CXX", "g++")
     cc = os.environ.get("CC", "gcc")
 
+    arch = platform.machine().lower()
+    arch_flags = ["-march=native"]
+    if arch in ("aarch64", "arm64"):
+        print(f"[INFO] Detected ARM64 architecture ({arch}). Tuning for Ampere/Neoverse ARM.")
+    else:
+        print(f"[INFO] Detected x86_64 architecture ({arch}). Tuning for x86_64.")
+
+    version_script = os.path.join(CPP_DIR, "export_symbols.map")
+    link_flags = ["-lcrypto", "-lz"]
+    if os.path.exists(version_script) and not IS_MACOS:
+        link_flags.append(f"-Wl,--version-script={version_script}")
+
     cxx_cmd = [
-        cxx, "-std=c++20", "-O3", "-march=native", "-ffast-math", "-funroll-loops", "-fomit-frame-pointer", "-fPIC", "-shared",
-        "-Wall", "-Wextra", "-Wno-unused-parameter", "-fno-rtti",
+        cxx, "-std=c++23", "-O3"] + arch_flags + [
+        "-funroll-loops", "-fomit-frame-pointer", "-fPIC", "-shared",
+        "-Wall", "-Wextra", "-Wno-unused-parameter", "-fno-rtti", "-fno-exceptions",
         os.path.join(CPP_DIR, "fast_hft_core.cpp"),
         "-o", out_lib
-    ]
+    ] + link_flags
+
     print(f"[CMD] {' '.join(cxx_cmd)}")
     res1 = subprocess.run(cxx_cmd)
     if res1.returncode != 0:
@@ -65,12 +79,16 @@ def build_native_linux_macos():
     py_inc = sysconfig.get_path("include")
     out_c_ext = os.path.join(CPP_DIR, f"fast_hft{out_ext}")
     cc_cmd = [
-        cc, "-O3", "-march=native", "-ffast-math", "-funroll-loops", "-fomit-frame-pointer", "-fPIC", "-shared",
+        cc, "-O3"] + arch_flags + [
+        "-funroll-loops", "-fomit-frame-pointer", "-fPIC", "-shared",
         f"-I{py_inc}",
         "-Wall", "-Wextra", "-Wno-unused-parameter",
         os.path.join(CPP_DIR, "fast_hft_module.c"),
         "-o", out_c_ext
     ]
+    if os.path.exists(version_script) and not IS_MACOS:
+        cc_cmd.append(f"-Wl,--version-script={version_script}")
+
     print(f"[CMD] {' '.join(cc_cmd)}")
     res2 = subprocess.run(cc_cmd)
     if res2.returncode != 0:

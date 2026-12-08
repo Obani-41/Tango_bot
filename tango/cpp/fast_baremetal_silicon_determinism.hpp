@@ -7,10 +7,12 @@
 #include <sstream>
 #include <chrono>
 #include <cstring>
-#include <immintrin.h>
 
 #if defined(__x86_64__) || defined(_M_X64)
+#include <immintrin.h>
 #include <x86intrin.h>
+#elif defined(__aarch64__)
+#include <arm_neon.h>
 #endif
 
 namespace tango::baremetal {
@@ -326,6 +328,11 @@ public:
 #if defined(__x86_64__) || defined(_M_X64)
         unsigned int aux;
         return __rdtscp(&aux);
+#elif defined(__aarch64__)
+        uint64_t val;
+        asm volatile("isb" ::: "memory");
+        asm volatile("mrs %0, cntvct_el0" : "=r"(val));
+        return val;
 #else
         auto now = std::chrono::high_resolution_clock::now();
         return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count());

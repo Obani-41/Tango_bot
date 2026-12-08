@@ -35,10 +35,12 @@
 #include <vector>
 #include <algorithm>
 #include <chrono>
-#include <immintrin.h>
 
 #if defined(__x86_64__) || defined(_M_X64)
+#include <immintrin.h>
 #include <x86intrin.h>
+#elif defined(__aarch64__)
+#include <arm_neon.h>
 #endif
 
 namespace tango::hardware {
@@ -88,6 +90,16 @@ public:
         _mm_stream_si128(reinterpret_cast<__m128i*>(dest + 16), w1);
         _mm_stream_si128(reinterpret_cast<__m128i*>(dest + 32), w2);
         _mm_stream_si128(reinterpret_cast<__m128i*>(dest + 48), w3);
+#elif defined(__aarch64__)
+        // ARM NEON 64-byte streaming write
+        uint8x16_t v0 = vld1q_u8(reinterpret_cast<const uint8_t*>(src + 0));
+        uint8x16_t v1 = vld1q_u8(reinterpret_cast<const uint8_t*>(src + 16));
+        uint8x16_t v2 = vld1q_u8(reinterpret_cast<const uint8_t*>(src + 32));
+        uint8x16_t v3 = vld1q_u8(reinterpret_cast<const uint8_t*>(src + 48));
+        vst1q_u8(reinterpret_cast<uint8_t*>(dest + 0), v0);
+        vst1q_u8(reinterpret_cast<uint8_t*>(dest + 16), v1);
+        vst1q_u8(reinterpret_cast<uint8_t*>(dest + 32), v2);
+        vst1q_u8(reinterpret_cast<uint8_t*>(dest + 48), v3);
 #else
         std::memcpy(dest, src, sizeof(TelemetryLogRecord));
 #endif
@@ -100,6 +112,8 @@ public:
     inline void flush() noexcept {
 #if defined(__x86_64__) || defined(_M_X64)
         _mm_sfence();
+#elif defined(__aarch64__)
+        asm volatile("dmb ishst" ::: "memory");
 #endif
     }
 
@@ -216,6 +230,7 @@ public:
         std::vector<uint32_t> deltas;
         deltas.reserve(sample_count);
 
+#if defined(__x86_64__) || defined(_M_X64)
         uint32_t aux = 0;
         uint64_t t0 = __rdtscp(&aux);
 
@@ -225,6 +240,26 @@ public:
             deltas.push_back(static_cast<uint32_t>(diff));
             t0 = t1;
         }
+#elif defined(__aarch64__)
+        uint64_t t0;
+        asm volatile("mrs %0, cntvct_el0" : "=r"(t0));
+
+        for (size_t i = 0; i < sample_count; ++i) {
+            uint64_t t1;
+            asm volatile("mrs %0, cntvct_el0" : "=r"(t1));
+            uint64_t diff = (t1 > t0) ? (t1 - t0) : 1;
+            deltas.push_back(static_cast<uint32_t>(diff));
+            t0 = t1;
+        }
+#else
+        auto t0 = std::chrono::steady_clock::now();
+        for (size_t i = 0; i < sample_count; ++i) {
+            auto t1 = std::chrono::steady_clock::now();
+            auto diff = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+            deltas.push_back(static_cast<uint32_t>(diff > 0 ? diff : 1));
+            t0 = t1;
+        }
+#endif
 
         std::sort(deltas.begin(), deltas.end());
 

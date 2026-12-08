@@ -115,29 +115,47 @@ scripts\watchdog.bat start
 
 ---
 
-## Quick Start Guide
+## Quick Start Guide & Production Deployment
 
-### 1. Automated Setup & Dependency Installation
+### 1. Oracle Cloud Infrastructure (OCI) Free Tier ARM64 Deployment
+Target Profile: Ampere Altra A1 (`aarch64`), 4.0 GB RAM, 200 GB NVMe Storage.
+```bash
+# Make deployment scripts executable
+chmod +x scripts/*.sh
+
+# Run the master automated deployment script (unattended or interactive)
+sudo ./scripts/deploy_oracle_arm.sh
+```
+See the complete [Oracle Cloud Production Deployment Guide](docs/DEPLOYMENT_OCI_ARM.md) for details on VM configuration, VCN firewall setup, and reverse-proxy TLS termination.
+
+### 2. Standard Linux / macOS Setup
 ```bash
 chmod +x scripts/*.sh
 ./scripts/setup_env.sh
-```
-
-### 2. Launching the Production Server
-```bash
 ./scripts/start_prod.sh 0.0.0.0 8000
 ```
-Access the vintage web dashboard at `http://localhost:8000`.
+Access the dashboard at `http://localhost:8000`.
 
-### 3. Running Verification Tests
+### 3. Institutional Testing & Verification Audits
+Tango enforces institutional testing standards with zero hot-path mocks, negative boundary testing, zero AST stubs, and deterministic microsecond telemetry:
 ```bash
-./scripts/run_tests.sh
+# Run Institutional Hot-Path C++ & Boundary Verification Matrix
+./scripts/audit_institutional_hotpath_verification.sh
+
+# Run Master Web Dashboard, WebSocket & API Security Checkpoint Audit
+./scripts/audit_dashboard_security_checkpoints.sh
+
+# Run Complete Platform Pytest Regression Suite (435 Tests)
+pytest tango/tests/ -q
 ```
-All 23 comprehensive unit tests cover:
-- Micro-price and order book imbalance calculations
-- Fast C++ native ring buffer VWAP & standard deviation
-- Non-bypassable risk engine and killswitch
-- 60-second broker holding time compliance
+
+---
+
+## Documentation Index
+
+- **[System Architecture Specification](docs/ARCHITECTURE.md)**: High-level topology, C++23 native core, lock-free SPSC queues, seqlock snapshots, formal state-space OMS, double-entry ledger conservation invariant, and pre-trade micro-risk engine.
+- **[Oracle Cloud ARM64 Deployment Guide](docs/DEPLOYMENT_OCI_ARM.md)**: Production deployment instructions for OCI Ampere A1 (aarch64, 4GB RAM, 200GB NVMe storage) covering kernel sysctl, 8GB NVMe swap cushion, systemd service, and firewall rules.
+- **[Production Operations Runbook](docs/SYSTEM_RUNBOOK.md)**: Day-to-day operations manual covering startup/shutdown, health checks, log rotation, WAL database compaction, blue/green binary swaps, and emergency incident response.
 - Daily 2.0% profit cap target lock
 - UGX portfolio ledger and student PCM metrics
 - Reading B capital allocation state machine

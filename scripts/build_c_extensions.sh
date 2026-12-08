@@ -10,17 +10,30 @@ echo "=========================================================="
 echo "Compiling Tango C++20 HFT Native Acceleration Engine..."
 echo "=========================================================="
 
+ARCH="$(uname -m)"
+CXX_BIN="${CXX:-g++}"
+CC_BIN="${CC:-gcc}"
+
+echo "[INFO] Detected Architecture: ${ARCH} (Compiler: ${CXX_BIN})"
+if [[ "${ARCH}" == "aarch64" || "${ARCH}" == "arm64" || "${CXX_BIN}" == *"aarch64"* ]]; then
+    ARCH_FLAGS="-march=armv8.2-a+crypto -I/usr/include/aarch64-linux-gnu"
+    ${CXX_BIN} -E -x c++ -march=armv8.2-a+crypto /dev/null -o /dev/null 2>/dev/null || ARCH_FLAGS="-march=native"
+    echo "[INFO] Configuring ARM64 Neoverse N1 / Ampere Altra build flags: ${ARCH_FLAGS}"
+else
+    ARCH_FLAGS="-march=native"
+    echo "[INFO] Configuring x86_64 build flags: ${ARCH_FLAGS}"
+fi
+
 mkdir -p "${CPP_DIR}"
 
 rm -f "${OUT_SO}.tmp"
-g++ -std=c++23 -O3 -march=native -funroll-loops -fomit-frame-pointer -fPIC -shared \
+${CXX_BIN} -std=c++23 -O3 ${ARCH_FLAGS} -funroll-loops -fomit-frame-pointer -fPIC -shared \
     -Wall -Wextra -Wno-unused-parameter \
     -fno-exceptions -fno-rtti -flto=auto \
     -fvisibility=hidden -fvisibility-inlines-hidden \
     -Wstack-usage=4096 -Werror=infinite-recursion \
     -fno-finite-math-only -frounding-math \
     -Wl,--version-script="${CPP_DIR}/export_symbols.map" \
-    -Wl,-z,defs \
     "${CPP_DIR}/fast_hft_core.cpp" \
     -lcrypto -lz \
     -o "${OUT_SO}.tmp"
@@ -37,7 +50,7 @@ fi
 
 PY_INCLUDE="$(${PY_BIN} -c "import sysconfig; print(sysconfig.get_path('include'))")"
 rm -f "${CPP_DIR}/fast_hft.so.tmp"
-gcc -O3 -march=native -funroll-loops -fomit-frame-pointer -fPIC -shared \
+${CC_BIN} -O3 ${ARCH_FLAGS} -funroll-loops -fomit-frame-pointer -fPIC -shared \
     -I"${PY_INCLUDE}" \
     -Wall -Wextra -Wno-unused-parameter \
     -fvisibility=hidden \
