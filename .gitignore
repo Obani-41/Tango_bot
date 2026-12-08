@@ -10,3 +10,7 @@ watchdog_state.json
 cachegrind.out*
 *.db-shm
 *.db-wal
+.cache/
+*.out
+*.pid
+
