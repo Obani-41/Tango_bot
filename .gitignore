@@ -13,4 +13,6 @@ cachegrind.out*
 .cache/
 *.out
 *.pid
+.ssh/
+
 
