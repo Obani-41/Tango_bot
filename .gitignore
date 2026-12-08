@@ -14,5 +14,8 @@ cachegrind.out*
 *.out
 *.pid
 .ssh/
+backups/
+*.duckdb
+.sudo_*
 
 
