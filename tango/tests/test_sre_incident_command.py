@@ -144,7 +144,10 @@ def test_one_click_forensic_incident_bundle_export(tmp_path):
         assert res.returncode == 0
     else:
         with tarfile.open(tar_path, "r:gz") as tar:
-            tar.extractall(extract_dir)
+            if hasattr(tarfile, "data_filter"):
+                tar.extractall(extract_dir, filter="data")
+            else:
+                tar.extractall(extract_dir)
 
     # Check contents inside extracted directory
     inc_dir = os.path.join(extract_dir, bundle["incident_id"])

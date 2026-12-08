@@ -10,6 +10,7 @@ Part 2 of 2:
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 import json
 import logging
 import os
@@ -290,7 +291,29 @@ def is_origin_allowed(origin: Optional[str]) -> bool:
     return False
 
 
-app = FastAPI(title="Multi-Exchange Compounding Bot Telemetry", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Preload realistic price history for instant correlation matrices
+    corr_engine.preload_realistic_history(num_bars=60)
+    corr_engine.update_risk_manager_buckets(risk_manager, force=True)
+
+    # Seed initial snapshot immediately on server boot
+    ws_manager.latest_snapshot = DashboardPayloadBuilder.build_payload(risk_manager, corr_engine, 30.0)
+
+    # Optionally start live streams in background if configured
+    if os.getenv("ENABLE_LIVE_WS", "false").lower() == "true":
+        from tango.core.async_lifecycle import create_managed_task
+        create_managed_task(
+            router.start_live_streams(
+                binance_symbols=["1000PEPEUSDT", "SOLUSDT", "ETHUSDT", "DOGEUSDT", "BTCUSDT"],
+                deriv_symbols=["STEP_INDEX", "BOOM_1000", "R_75"],
+            ),
+            name="dashboard_live_streams"
+        )
+    yield
+
+
+app = FastAPI(title="Multi-Exchange Compounding Bot Telemetry", version="1.0.0", lifespan=lifespan)
 
 # Security Hardening: Never allow_credentials=True with allow_origins=["*"]
 app.add_middleware(
@@ -347,27 +370,6 @@ class OrderActionRequest(BaseModel):
     action: str = "CANCEL_ALL"
     symbol: Optional[str] = None
     req_id: str
-
-
-@app.on_event("startup")
-async def startup_event() -> None:
-    # Preload realistic price history for instant correlation matrices
-    corr_engine.preload_realistic_history(num_bars=60)
-    corr_engine.update_risk_manager_buckets(risk_manager, force=True)
-
-    # Seed initial snapshot immediately on server boot
-    ws_manager.latest_snapshot = DashboardPayloadBuilder.build_payload(risk_manager, corr_engine, 30.0)
-
-    # Optionally start live streams in background if configured
-    if os.getenv("ENABLE_LIVE_WS", "false").lower() == "true":
-        from tango.core.async_lifecycle import create_managed_task
-        create_managed_task(
-            router.start_live_streams(
-                binance_symbols=["1000PEPEUSDT", "SOLUSDT", "ETHUSDT", "DOGEUSDT", "BTCUSDT"],
-                deriv_symbols=["STEP_INDEX", "BOOM_1000", "R_75"],
-            ),
-            name="dashboard_live_streams"
-        )
 
 
 @app.get("/api/telemetry/snapshot")

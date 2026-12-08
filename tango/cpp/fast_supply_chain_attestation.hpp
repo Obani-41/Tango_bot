@@ -7,6 +7,7 @@
 #include <sstream>
 #include <fstream>
 #include <cstring>
+#include <memory>
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/mman.h>

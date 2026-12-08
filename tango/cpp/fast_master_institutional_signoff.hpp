@@ -75,7 +75,7 @@ public:
     ) {
         if (!out_s) return;
         auto& s = *out_s;
-        std::memset(&s, 0, sizeof(MasterChecklistSummary));
+        s = MasterChecklistSummary{};
         s.total_layers_audited = 7;
         s.total_layers_passed = 0;
         s.total_layers_failed = 0;
