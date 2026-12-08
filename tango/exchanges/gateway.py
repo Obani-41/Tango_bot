@@ -15,6 +15,7 @@ from typing import Dict, List, Optional, Any
 
 from tango.core.enums import ExchangeId
 from tango.core.models import Order, Position, OrderBook
+from tango.core.config import get_config
 from tango.exchanges.base import ExchangeAdapter
 from tango.exchanges.binance_adapter import BinanceAdapter
 from tango.exchanges.kraken_adapter import KrakenAdapter
@@ -24,6 +25,7 @@ from tango.exchanges.bybit_adapter import BybitAdapter
 from tango.exchanges.coinbase_adapter import CoinbaseAdapter
 from tango.exchanges.okx_adapter import OKXAdapter
 from tango.exchanges.kucoin_adapter import KucoinAdapter
+from tango.exchanges.yahoo_finance_adapter import YahooFinanceAdapter
 
 logger = logging.getLogger("tango.gateway")
 
@@ -31,15 +33,55 @@ logger = logging.getLogger("tango.gateway")
 class MultiExchangeGateway:
     def __init__(self, testnet: bool = True):
         self.testnet = testnet
+        cfg = get_config()
         self.adapters: Dict[ExchangeId, ExchangeAdapter] = {
-            ExchangeId.BINANCE: BinanceAdapter(testnet=testnet),
-            ExchangeId.BYBIT: BybitAdapter(testnet=testnet),
-            ExchangeId.COINBASE: CoinbaseAdapter(testnet=testnet),
-            ExchangeId.OKX: OKXAdapter(testnet=testnet),
-            ExchangeId.KUCOIN: KucoinAdapter(testnet=testnet),
-            ExchangeId.KRAKEN: KrakenAdapter(testnet=testnet),
-            ExchangeId.EXNESS: ExnessAdapter(testnet=testnet),
-            ExchangeId.DERIV: DerivAdapter(testnet=testnet),
+            ExchangeId.BINANCE: BinanceAdapter(
+                api_key=cfg.binance.api_key,
+                api_secret=cfg.binance.api_secret,
+                testnet=cfg.binance.testnet if testnet else False,
+            ),
+            ExchangeId.BYBIT: BybitAdapter(
+                api_key=cfg.bybit.api_key,
+                api_secret=cfg.bybit.api_secret,
+                testnet=cfg.bybit.testnet if testnet else False,
+            ),
+            ExchangeId.COINBASE: CoinbaseAdapter(
+                api_key=cfg.coinbase.api_key,
+                api_secret=cfg.coinbase.api_secret,
+                testnet=cfg.coinbase.testnet if testnet else False,
+            ),
+            ExchangeId.OKX: OKXAdapter(
+                api_key=cfg.okx.api_key,
+                api_secret=cfg.okx.api_secret,
+                passphrase=cfg.okx.passphrase or "demo_okx_passphrase",
+                testnet=cfg.okx.testnet if testnet else False,
+            ),
+            ExchangeId.KUCOIN: KucoinAdapter(
+                api_key=cfg.kucoin.api_key,
+                api_secret=cfg.kucoin.api_secret,
+                passphrase=cfg.kucoin.passphrase or "demo_kucoin_passphrase",
+                testnet=cfg.kucoin.testnet if testnet else False,
+            ),
+            ExchangeId.KRAKEN: KrakenAdapter(
+                api_key=cfg.kraken.api_key,
+                api_secret=cfg.kraken.api_secret,
+                testnet=cfg.kraken.testnet if testnet else False,
+            ),
+            ExchangeId.EXNESS: ExnessAdapter(
+                api_key=cfg.exness.api_key,
+                api_secret=cfg.exness.api_secret,
+                account_id=cfg.exness.account_id or "EXN-89410294",
+                testnet=cfg.exness.testnet if testnet else False,
+            ),
+            ExchangeId.DERIV: DerivAdapter(
+                api_token=cfg.deriv.api_key,
+                app_id=cfg.deriv.app_id or "1089",
+                testnet=cfg.deriv.testnet if testnet else False,
+            ),
+            ExchangeId.YAHOO: YahooFinanceAdapter(
+                api_key=cfg.yahoo.api_key,
+                testnet=cfg.yahoo.testnet,
+            ),
         }
         self._reconciliation_task: Optional[asyncio.Task] = None
         self._running: bool = False
@@ -59,7 +101,7 @@ class MultiExchangeGateway:
         )
         logger.info(
             f"[GATEWAY] Multi-Exchange Gateway operational across {len(self.adapters)} venues "
-            "(Binance, Bybit, Coinbase, OKX, Kucoin, Kraken, Exness, Deriv)."
+            "(Binance, Bybit, Coinbase, OKX, Kucoin, Kraken, Exness, Deriv, Yahoo Finance)."
         )
 
     async def stop(self) -> None:
@@ -86,7 +128,9 @@ class MultiExchangeGateway:
         to eliminate single-exchange concentration risk and broker account freeze triggers.
         """
         s = symbol.upper()
-        if s.startswith("BYB:") or "BYBIT" in s:
+        if s.startswith("YF:") or s.startswith("YAHOO:"):
+            return ExchangeId.YAHOO
+        elif s.startswith("BYB:") or "BYBIT" in s:
             return ExchangeId.BYBIT
         elif s.startswith("CB:") or "COINBASE" in s:
             return ExchangeId.COINBASE

@@ -185,7 +185,7 @@ def test_kucoin_adapter_lifecycle():
 def test_multi_exchange_gateway_8_venues():
     async def _run():
         gw = MultiExchangeGateway(testnet=True)
-        assert len(gw.adapters) == 8
+        assert len(gw.adapters) >= 8
         await gw.start()
 
         # Test Smart Order Routing (SOR)

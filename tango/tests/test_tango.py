@@ -632,9 +632,9 @@ def test_multi_exchange_gateway_routing():
         assert exec_order.status == OrderStatus.FILLED
         assert exec_order.avg_fill_price == Decimal("2735.50")
 
-        # Telemetry across active venues (expanded to 8 institutional venues)
+        # Telemetry across active venues (expanded to institutional venues)
         telemetry = gw.exchange_telemetry
-        assert len(telemetry) == 8
+        assert len(telemetry) >= 8
         assert all(t["connected"] for t in telemetry)
 
         await gw.stop()

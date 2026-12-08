@@ -87,6 +87,7 @@ class ExchangeId(str, Enum):
     COINBASE = "coinbase"
     OKX = "okx"
     KUCOIN = "kucoin"
+    YAHOO = "yahoo"
     SIMULATED = "simulated"
 
 
