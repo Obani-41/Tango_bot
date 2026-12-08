@@ -203,10 +203,11 @@ class TestZeroPlaceholderAndTodoAudit:
 
     def test_zero_todo_or_fixme_in_source_tree(self):
         targets = ["tango", "scripts", "dashboard_server.py", "main.py"]
-        # Exclude the test file itself which checks the regex patterns
+        # Exclude the test file and audit script itself which check the regex patterns
         cmd = [
             "grep", "-rnE",
             "--exclude=test_institutional_hotpath_verification.py",
+            "--exclude=audit_institutional_hotpath_verification.sh",
             "--exclude-dir=__pycache__",
             "--exclude-dir=.git",
             r"TODO|FIXME|NotImplementedError|pass\s*#.*stub",
